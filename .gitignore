@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+target/
+apps/desktop/src-tauri/gen/
+
+# Large font sources (fetched by scripts/fetch-fonts.sh — do not commit)
+assets/fonts-src/
+
+# Local env / logs
+*.local
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# WorkBuddy workspace memory / local tooling
+.workbuddy/
+*.miora
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.sw?

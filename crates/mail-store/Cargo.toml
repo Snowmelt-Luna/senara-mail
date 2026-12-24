@@ -1,0 +1,20 @@
+[package]
+name = "mail-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "SQLite + FTS5 local store for Senara Mail"
+
+[dependencies]
+rusqlite.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11"
+mail-core = { path = "../mail-core" }
+
+[dev-dependencies]
+tempfile = "3"
+tokio.workspace = true

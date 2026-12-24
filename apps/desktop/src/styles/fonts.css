@@ -1,0 +1,53 @@
+/*
+ * 字体方案 A：现代商务信纸
+ * - 大标题/品牌字：Instrument Serif + 思源宋体 Heavy
+ * - 正文/长阅读：Newsreader + 思源宋体 Regular/Medium
+ * - 界面 UI/数字：Inter + 思源黑体 Regular/Medium
+ *
+ * 所有字体均为 SIL OFL 1.1 授权，可随本软件打包分发。
+ * 文件位于 public/fonts/，由 scripts/fetch-fonts.sh + scripts/subset-fonts.sh 生成
+ * （GB2312 一级 3755 字 + 拉丁子集，可变字重单文件）；版权与 OFL 文本随包放在
+ * public/fonts/LICENSES/。
+ */
+
+/* ---- 西文（Google Fonts, OFL） ---- */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/InstrumentSerif-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/Newsreader-VF.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/Inter-VF.woff2") format("woff2");
+}
+
+/* ---- 中文（思源宋体 / 思源黑体 的可变字重版本, OFL） ---- */
+@font-face {
+  font-family: "Source Han Serif SC";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/SourceHanSerifSC-VF.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Source Han Sans SC";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/SourceHanSansSC-VF.woff2") format("woff2");
+}
