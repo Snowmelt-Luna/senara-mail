@@ -176,6 +176,7 @@ pub fn run() {
                 data_dir,
                 blob_dir,
                 supervisor: SyncSupervisor::default(),
+                body_fetch: tokio::sync::Mutex::new(()),
             });
 
             // Resume syncing every stored account (tasks without a stored

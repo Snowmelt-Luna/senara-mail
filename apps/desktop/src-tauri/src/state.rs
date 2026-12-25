@@ -14,6 +14,14 @@ pub struct AppState {
     pub data_dir: PathBuf,
     pub blob_dir: PathBuf,
     pub supervisor: SyncSupervisor,
+    /// Serialises on-demand IMAP body fetches so rapid message browsing does
+    /// not open many concurrent connections and trip provider rate limits.
+    pub body_fetch: tokio::sync::Mutex<()>,
+}
+
+/// User-facing error when the local store mutex is poisoned.
+pub fn lock_error() -> String {
+    "本地存储暂时不可用，请稍后重试".to_string()
 }
 
 /// `SyncSink` over the shared store: locks the mutex for the duration of each

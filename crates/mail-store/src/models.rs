@@ -233,6 +233,8 @@ pub struct PendingSend {
     pub payload_json: String,
     pub due_at: i64,
     pub created_at: i64,
+    pub attempts: i32,
+    pub last_error: Option<String>,
 }
 
 /// Composer extras stored in `settings` as JSON arrays.

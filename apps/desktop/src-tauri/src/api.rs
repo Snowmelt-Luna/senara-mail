@@ -15,12 +15,8 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
 
 use crate::credentials;
-use crate::state::AppState;
+use crate::state::{AppState, lock_error};
 use crate::sync_runtime::{imap_config_for, tls_mode};
-
-fn lock_error() -> String {
-    "本地存储暂时不可用，请稍后重试".to_string()
-}
 
 fn parse_tls(raw: &str) -> TlsSetting {
     match raw.trim().to_ascii_lowercase().as_str() {
@@ -235,6 +231,23 @@ pub async fn get_message_body(
     let (Some(folder), Some(account)) = (folder, account) else {
         return Err("本地缺少这封邮件所在的文件夹信息".to_string());
     };
+
+    // Serialise on-demand fetches so rapid browsing cannot open a burst of
+    // IMAP connections, and re-check the cache in case the previous fetch
+    // already saved this body while we waited.
+    let _fetch_guard = state.body_fetch.lock().await;
+    {
+        let store = state.store.lock().map_err(|_| lock_error())?;
+        let fresh = store
+            .get_message(message_id)
+            .map_err(|err| err.to_string())?;
+        if fresh.as_ref().is_some_and(|item| item.body_fetched)
+            && let Some(body) = store.get_body(message_id).map_err(|err| err.to_string())?
+        {
+            return Ok(Some(body));
+        }
+    }
+
     let password = credentials::load_password(&account.email)?
         .ok_or_else(|| "缺少账号凭据，请重新保存账号".to_string())?;
 
@@ -886,7 +899,7 @@ fn safe_export_stem(subject: &str, id: i64) -> String {
     let stem: String = subject
         .chars()
         .map(|ch| {
-            if ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | ' ') {
+            if ch.is_alphanumeric() || matches!(ch, '-' | '_' | ' ') {
                 ch
             } else {
                 '_'
@@ -899,7 +912,9 @@ fn safe_export_stem(subject: &str, id: i64) -> String {
         .trim_matches('_')
         .chars()
         .take(48)
-        .collect();
+        .collect::<String>()
+        .trim_end_matches('_')
+        .to_string();
     if stem.is_empty() {
         format!("message-{id}")
     } else {
@@ -1014,4 +1029,21 @@ pub fn export_message(
         mime,
         data_base64: base64::engine::general_purpose::STANDARD.encode(bytes),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn export_stem_keeps_unicode_and_strips_path_separators() {
+        assert_eq!(
+            safe_export_stem("Q4 季度经营分析会：材料与议程", 7),
+            "Q4-季度经营分析会_材料与议程"
+        );
+        assert_eq!(safe_export_stem("../etc/passwd", 7), "etc_passwd");
+        assert_eq!(safe_export_stem("///", 42), "message-42");
+        assert_eq!(safe_export_stem("合同修订稿 v3", 9), "合同修订稿-v3");
+        assert_eq!(safe_export_stem(&"财".repeat(60), 9).chars().count(), 48);
+    }
 }

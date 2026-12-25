@@ -10,13 +10,20 @@ use tauri::{AppHandle, Manager};
 
 use crate::api::{OutgoingInput, build_outgoing};
 use crate::credentials;
-use crate::state::AppState;
+use crate::state::{AppState, lock_error};
 use crate::sync_runtime::{imap_config_for, tls_mode};
 use mail_core::imap::ImapConnection;
 use mail_core::smtp::{self, SmtpConfig};
 
-fn lock_error() -> String {
-    "本地存储暂时不可用，请稍后重试".to_string()
+/// Maximum delivery attempts before a queued message is dropped and reported.
+const MAX_ATTEMPTS: i32 = 5;
+/// Exponential-ish backoff in seconds for attempts 1..=5.
+const RETRY_DELAYS: [i64; 4] = [10, 30, 120, 600];
+
+/// Seconds to wait before retrying after `attempts` failures.
+fn retry_delay(attempts: i32) -> i64 {
+    let index = attempts.clamp(0, RETRY_DELAYS.len() as i32 - 1) as usize;
+    RETRY_DELAYS[index]
 }
 
 pub fn now_unix() -> i64 {
@@ -114,14 +121,33 @@ pub async fn drain_due(app: &AppHandle) {
     for item in due {
         let Ok(input) = serde_json::from_str::<OutgoingInput>(&item.payload_json) else {
             let _ = cancel(app, item.id);
+            crate::notifications::notify_send_failure(
+                app,
+                "（无法解析的待发邮件）",
+                "待发数据已损坏，请重新编辑并发送",
+            );
             continue;
         };
         match deliver_message(app, &input).await {
             Ok(()) => {
                 let _ = cancel(app, item.id);
             }
-            Err(_) => {
-                // Retry on the next tick; the message stays on this device.
+            Err(err) => {
+                let attempts = item.attempts.saturating_add(1);
+                if attempts >= MAX_ATTEMPTS {
+                    // Stop hammering the SMTP server and tell the user clearly.
+                    let _ = cancel(app, item.id);
+                    crate::notifications::notify_send_failure(app, &input.subject, &err);
+                } else {
+                    let next_due = now_unix() + retry_delay(item.attempts);
+                    let state = app.state::<AppState>();
+                    if let Ok(store) = state.store.lock()
+                        && let Err(fail) =
+                            store.record_pending_send_failure(item.id, &err, next_due)
+                    {
+                        eprintln!("[senara] failed to record send retry: {fail}");
+                    }
+                }
             }
         }
     }
@@ -143,6 +169,18 @@ pub fn start(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retry_backoff_grows_and_is_bounded() {
+        assert_eq!(retry_delay(0), 10);
+        assert_eq!(retry_delay(1), 30);
+        assert_eq!(retry_delay(2), 120);
+        assert_eq!(retry_delay(3), 600);
+        assert_eq!(retry_delay(99), 600);
+        assert!(retry_delay(0) < retry_delay(1));
+        assert!(retry_delay(1) < retry_delay(2));
+        assert!(retry_delay(2) < retry_delay(3));
+    }
 
     #[test]
     fn outgoing_payload_round_trips_through_queue_json() {

@@ -82,6 +82,8 @@ enum Flow {
 
 enum SessionError {
     Imap(ImapError),
+    /// Transient server/configuration condition that should be retried with backoff.
+    Retryable(String),
     Fatal(String),
 }
 
@@ -104,6 +106,7 @@ impl SessionError {
     fn is_fatal(&self) -> bool {
         match self {
             SessionError::Fatal(_) => true,
+            SessionError::Retryable(_) => false,
             SessionError::Imap(error) => !error.is_reconnectable(),
         }
     }
@@ -113,7 +116,7 @@ impl std::fmt::Display for SessionError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             SessionError::Imap(error) => write!(f, "{error}"),
-            SessionError::Fatal(message) => f.write_str(message),
+            SessionError::Retryable(message) | SessionError::Fatal(message) => f.write_str(message),
         }
     }
 }
@@ -292,12 +295,14 @@ async fn run_session(
             emit_state(
                 app,
                 account_id,
-                "idle",
+                "offline",
                 None,
-                Some("no selectable folders".to_string()),
+                Some("服务器暂无可选文件夹".to_string()),
             );
             let _ = conn.logout().await;
-            return Ok(Flow::Stopped);
+            return Err(SessionError::Retryable(
+                "服务器暂无可选文件夹，稍后自动重试".to_string(),
+            ));
         };
 
         conn.select(&idle_folder.name).await?;
@@ -493,5 +498,14 @@ mod tests {
         assert_eq!(imap_config_for(&account, "secret").tls, TlsMode::Implicit);
         account.imap_tls = TlsSetting::None;
         assert_eq!(imap_config_for(&account, "secret").tls, TlsMode::None);
+    }
+
+    #[test]
+    fn transient_server_conditions_are_retried_not_fatal() {
+        let retryable = SessionError::Retryable("服务器暂无可选文件夹".into());
+        assert!(!retryable.is_fatal());
+        assert!(retryable.to_string().contains("文件夹"));
+        assert!(SessionError::Fatal("本地存储错误".into()).is_fatal());
+        assert!(SessionError::Imap(ImapError::AuthFailed("bad".into())).is_fatal());
     }
 }

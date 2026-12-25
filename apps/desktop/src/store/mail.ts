@@ -92,6 +92,12 @@ const emptyReading: Pick<
   cidMap: {},
 };
 
+// Generation tokens discard stale async responses when the user switches
+// accounts, folders or searches faster than the backend can answer.
+let selectionGeneration = 0;
+let refreshGeneration = 0;
+let searchGeneration = 0;
+
 export const useMail = create<MailState>((set, get) => ({
   bootstrapped: false,
   accounts: [],
@@ -144,6 +150,9 @@ export const useMail = create<MailState>((set, get) => ({
   },
 
   selectAccount: async (accountId) => {
+    const gen = ++selectionGeneration;
+    ++refreshGeneration;
+    ++searchGeneration;
     set({
       selectedAccountId: accountId,
       ...emptyReading,
@@ -153,6 +162,7 @@ export const useMail = create<MailState>((set, get) => ({
     });
     try {
       const folders = sortFolders(await api.listFolders(accountId));
+      if (gen !== selectionGeneration) return;
       const preferred =
         folders.find((folder) => folder.role === "inbox" && folder.selectable) ??
         folders.find((folder) => folder.selectable) ??
@@ -165,11 +175,14 @@ export const useMail = create<MailState>((set, get) => ({
         void get().refreshUnread();
       }
     } catch (err) {
+      if (gen !== selectionGeneration) return;
       set({ error: String(err), folders: [], selectedFolderId: null, messages: [] });
     }
   },
 
   selectFolder: async (folderId) => {
+    ++selectionGeneration;
+    ++searchGeneration;
     set({
       selectedFolderId: folderId,
       view: "folder",
@@ -181,6 +194,7 @@ export const useMail = create<MailState>((set, get) => ({
   },
 
   refreshMessages: async () => {
+    const gen = ++refreshGeneration;
     const { selectedFolderId, view, searchQuery, selectedAccountId } = get();
     try {
       if (view === "search") {
@@ -190,14 +204,17 @@ export const useMail = create<MailState>((set, get) => ({
           null,
           200,
         );
+        if (gen !== refreshGeneration) return;
         set({ searchResults: results });
         return;
       }
       if (selectedFolderId == null) return;
       const messages = await api.listMessages(selectedFolderId, 200, 0);
+      if (gen !== refreshGeneration) return;
       set({ messages });
       void get().refreshUnread();
     } catch (err) {
+      if (gen !== refreshGeneration) return;
       set({ error: String(err) });
     }
   },
@@ -249,6 +266,8 @@ export const useMail = create<MailState>((set, get) => ({
       get().clearSearch();
       return;
     }
+    const gen = ++searchGeneration;
+    ++refreshGeneration;
     set({ view: "search", searchQuery: trimmed, searching: true });
     try {
       const results = await api.searchMessages(
@@ -257,13 +276,17 @@ export const useMail = create<MailState>((set, get) => ({
         null,
         200,
       );
+      if (gen !== searchGeneration) return;
       set({ searchResults: results, searching: false });
     } catch (err) {
+      if (gen !== searchGeneration) return;
       set({ searching: false, error: String(err) });
     }
   },
 
   clearSearch: () => {
+    ++searchGeneration;
+    ++refreshGeneration;
     set({ view: "folder", searchQuery: "", searchResults: [], searching: false });
   },
 

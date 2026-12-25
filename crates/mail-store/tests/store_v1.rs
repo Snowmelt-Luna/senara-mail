@@ -790,3 +790,54 @@ fn migration_from_v1_to_v2_creates_pending_sends() {
     assert_eq!(reopened.schema_version().unwrap(), SCHEMA_VERSION);
     assert!(reopened.list_pending_sends().unwrap().is_empty());
 }
+
+#[test]
+fn schema_v4_upgrades_idempotently_and_indexes_unread_messages() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mail.db");
+    let store = Store::open(&path).unwrap();
+    assert_eq!(store.schema_version().unwrap(), SCHEMA_VERSION);
+    let index: i64 = store
+        .conn()
+        .query_row(
+            "SELECT COUNT(*) FROM sqlite_master \
+             WHERE type = 'index' AND name = 'idx_messages_unread'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(index, 1);
+
+    // Simulate a v3 database re-entering migration; idempotency guards prevent
+    // duplicate ALTER TABLE errors.
+    store
+        .conn()
+        .execute_batch("PRAGMA user_version = 3;")
+        .unwrap();
+    drop(store);
+    let reopened = Store::open(&path).unwrap();
+    assert_eq!(reopened.schema_version().unwrap(), SCHEMA_VERSION);
+    assert!(reopened.list_pending_sends().unwrap().is_empty());
+}
+
+#[test]
+fn pending_send_failures_record_attempts_and_reschedule() {
+    let store = Store::open_in_memory().unwrap();
+    let acc = store.upsert_account(&account()).unwrap();
+    let id = store.add_pending_send(acc.id, "{}", 100).unwrap();
+    let due = store.list_due_pending_sends(150).unwrap();
+    assert_eq!(due.len(), 1);
+    assert_eq!(due[0].attempts, 0);
+    assert_eq!(due[0].last_error, None);
+
+    assert!(
+        store
+            .record_pending_send_failure(id, "SMTP timeout", 160)
+            .unwrap()
+    );
+    assert!(store.list_due_pending_sends(150).unwrap().is_empty());
+    let retried = store.list_due_pending_sends(160).unwrap();
+    assert_eq!(retried.len(), 1);
+    assert_eq!(retried[0].attempts, 1);
+    assert_eq!(retried[0].last_error.as_deref(), Some("SMTP timeout"));
+}

@@ -187,7 +187,12 @@ mod tests {
         let alpha = |x: usize, y: usize| rgba[(y * 32 + x) * 4 + 3];
         assert_eq!(alpha(0, 0), 0, "corners stay transparent");
         assert_eq!(alpha(16, 16), 255, "centre is opaque");
-        let opaque = rgba.chunks_exact(4).filter(|px| px[3] == 255).count();
+        let opaque = rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .filter(|px| px[3] == 255)
+            .count();
         assert!(opaque > 300, "disc covers a good part of the icon");
     }
 }

@@ -451,3 +451,9 @@ senara-mail/                      # 仓库（crates 不带 senara- 前缀）
 - **决策 #25：移除自动更新器与全部密钥**：Tauri 2 Updater 官方强制验签且不可关闭，需要 minisign 密钥与 GitHub Secrets；为保持「零密钥、零 Secrets、全自动发布」的轻量红线，移除 `tauri-plugin-updater`、前端更新提示与设置开关、release.yml 签名环境变量，新版本从 GitHub Releases 手动下载。
 - **M3 安全**：`mail-core::html` XSS 语料回归 9 组向量；生产/开发独立 CSP；依赖审计 CI job。
 - **最终测试基线**：mail-core 33+10+4+9、mail-store 14+1+3+3+18+3、senara-mail --lib 10+、前端 68 项；`cargo fmt/clippy/check/build`、`pnpm typecheck/test/build`、`check-versions.py` 全绿。版本统一为 `1.0.0`。
+
+### v1.0.1 打磨迭代（2026-12-25）
+- **P0 缺陷修复**：全工作区 clippy 通过并将 CI 门禁扩至 `--workspace --all-targets`；同步任务无可选文件夹改为可重连；定时/撤回队列失败改为指数退避并在 5 次失败后发通知；导出文件名保留 Unicode；前端切换账号/文件夹/搜索加代际令牌防竞态。
+- **P1 性能与无障碍**：schema v4（`pending_sends.attempts` / `last_error` + 未读部分索引 `idx_messages_unread`，迁移幂等）；`get_message_body` 串行化与缓存复查防 IMAP 连接风暴；列表行与文件夹按钮补 aria 语义。
+- **P2 重构**：`lock_error()` 与通知语言解析收敛到公共位置，新增 5 项回归测试（迁移幂等、失败记录与重排、退避序列、导出文件名、可重连错误分类）。
+

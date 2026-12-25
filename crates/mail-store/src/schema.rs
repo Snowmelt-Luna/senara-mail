@@ -9,7 +9,7 @@ use rusqlite::Connection;
 use crate::StoreError;
 
 /// Latest schema version this build knows how to create / migrate to.
-pub const SCHEMA_VERSION: i32 = 3;
+pub const SCHEMA_VERSION: i32 = 4;
 
 /// All connection-level pragmas. `WAL` is requested for every connection (an
 /// in-memory database simply stays in `memory` journal mode).
@@ -55,6 +55,21 @@ pub(crate) fn migrate(conn: &Connection) -> Result<(), StoreError> {
             tx.execute_batch(SCHEMA_V3)?;
         }
         tx.pragma_update(None, "user_version", 3)?;
+        tx.commit()?;
+    }
+    if current < 4 {
+        let tx = conn.unchecked_transaction()?;
+        let mut info = tx.prepare("PRAGMA table_info(pending_sends)")?;
+        let rows = info.query_map([], |row| row.get::<_, String>(1))?;
+        let has_attempts = rows
+            .collect::<Result<Vec<_>, _>>()?
+            .iter()
+            .any(|name| name == "attempts");
+        drop(info);
+        if !has_attempts {
+            tx.execute_batch(SCHEMA_V4)?;
+        }
+        tx.pragma_update(None, "user_version", 4)?;
         tx.commit()?;
     }
     Ok(())
@@ -224,4 +239,13 @@ CREATE INDEX idx_pending_sends_due ON pending_sends(due_at);
 /// Schema v3: keep the raw RFC 5322 source when fetched, for faithful `.eml` export.
 pub(crate) const SCHEMA_V3: &str = r#"
 ALTER TABLE message_bodies ADD COLUMN raw_source BLOB;
+"#;
+
+/// Schema v4: retry bookkeeping for scheduled sends and a partial index for
+/// unread counts (which otherwise scans every message on each badge refresh).
+pub(crate) const SCHEMA_V4: &str = r#"
+ALTER TABLE pending_sends ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE pending_sends ADD COLUMN last_error TEXT;
+CREATE INDEX IF NOT EXISTS idx_messages_unread
+    ON messages(folder_id, account_id) WHERE is_read = 0 AND is_deleted = 0;
 "#;

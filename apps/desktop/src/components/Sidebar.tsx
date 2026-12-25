@@ -167,6 +167,7 @@ export function Sidebar({
               key={folder.id}
               type="button"
               onClick={() => onSelectFolder(folder.id)}
+              aria-current={active ? "page" : undefined}
               title={unread > 0 ? `${folder.name} · ${unread}` : folder.name}
               className={[
                 "flex w-full items-center gap-2.5 rounded-sm px-3 py-2 text-left tracking-wide transition-colors",

@@ -145,6 +145,7 @@ export function MessageList({
                   role="button"
                   tabIndex={0}
                   aria-current={selected ? "true" : undefined}
+                  aria-label={`${senderLabel} · ${thread.subject || t("list.noSubject")}${unread ? " · unread" : ""}`}
                   onClick={() => onSelect(latest.id)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {

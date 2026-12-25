@@ -848,7 +848,8 @@ impl Store {
 
     pub fn list_due_pending_sends(&self, now: i64) -> Result<Vec<PendingSend>, StoreError> {
         let mut stmt = self.conn.prepare(
-            "SELECT id, account_id, payload_json, due_at, created_at              FROM pending_sends WHERE due_at <= ?1 ORDER BY due_at, id",
+            "SELECT id, account_id, payload_json, due_at, created_at, attempts, last_error \
+             FROM pending_sends WHERE due_at <= ?1 ORDER BY due_at, id",
         )?;
         let rows = stmt.query_map([now], |row| {
             Ok(PendingSend {
@@ -857,9 +858,25 @@ impl Store {
                 payload_json: row.get(2)?,
                 due_at: row.get(3)?,
                 created_at: row.get(4)?,
+                attempts: row.get(5)?,
+                last_error: row.get(6)?,
             })
         })?;
         Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    }
+
+    /// Record a failed delivery attempt and postpone the next retry.
+    pub fn record_pending_send_failure(
+        &self,
+        id: i64,
+        error: &str,
+        next_due_at: i64,
+    ) -> Result<bool, StoreError> {
+        Ok(self.conn.execute(
+            "UPDATE pending_sends \
+                 SET attempts = attempts + 1, last_error = ?1, due_at = ?2 WHERE id = ?3",
+            params![error, next_due_at, id],
+        )? > 0)
     }
 
     pub fn list_pending_sends(&self) -> Result<Vec<PendingSend>, StoreError> {

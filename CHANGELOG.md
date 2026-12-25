@@ -22,6 +22,21 @@ Senara Mail 第一个正式版本：一个安静、本地优先、完全免费�
 
 ## [Unreleased]
 
+### Fixed
+- 同步任务在服务器暂无可选文件夹时不再永久停止，改为退避重连，服务端新建文件夹后自动恢复
+- 定时发送 / 发送撤回窗口的失败投递不再每秒无限重试：改为指数退避（10s → 30s → 2m → 10m），连续 5 次失败后发系统通知并移除队列，避免静默丢失与 SMTP 轰炸
+- 导出 `.eml/.html/.md` 的文件名保留中文等非 ASCII 字符，并清理路径分隔符
+- 快速切换账号 / 文件夹 / 搜索时的异步响应不再覆盖当前选择
+- 全工作区 `cargo clippy --workspace --all-targets -D warnings` 通过（CI 检查范围同步扩大）
+
+### Performance
+- schema v4 新增未读消息部分索引 `idx_messages_unread`，未读计数与角标刷新不再全表扫描
+- 按需拉取正文串行化并在等待后复查缓存，连点浏览多封邮件不再瞬间建立多个 IMAP 连接
+
+### Changed
+- 列表行与文件夹按钮补充 `aria-label` / `aria-current` 无障碍语义
+- 统一桌面端本地存储锁错误提示实现
+
 ### Added
 - `mail-core::imap`：IMAP 内核（修改版 UTF-7、QQ/163/126/自定义预设、隐式 TLS 与 STARTTLS、`LIST` / `SELECT` / `UID SEARCH` / `UID FETCH` / `UID STORE` / `APPEND` / `IDLE` / `LOGOUT`）
 - `mail-core::mime`：`parse_header` 与 `parse_message`（RFC 2047/GBK 头解码、正文提取、附件信息）

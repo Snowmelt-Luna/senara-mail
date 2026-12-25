@@ -32,6 +32,24 @@ fn is_chinese(locale: &str) -> bool {
     locale.trim().to_ascii_lowercase().starts_with("zh")
 }
 
+/// Resolve the notification language from the persisted UI setting, falling
+/// back to `LANG` and then English.
+fn ui_locale(app: &AppHandle) -> String {
+    let state = app.state::<AppState>();
+    state
+        .store
+        .lock()
+        .ok()
+        .and_then(|store| store.get_setting("ui_language").ok().flatten())
+        .or_else(|| {
+            std::env::var("LANG")
+                .ok()
+                .filter(|value| value.to_ascii_lowercase().starts_with("zh"))
+                .map(|_| "zh-CN".to_string())
+        })
+        .unwrap_or_else(|| "en-US".to_string())
+}
+
 /// Build the (title, body) pair for a sync pass that stored `count` new
 /// inbox messages. Kept pure so it can be unit tested.
 fn compose_payload(
@@ -106,17 +124,7 @@ pub fn notify_new_mail(app: &AppHandle, account_id: i64, inbox_folder_id: i64, n
         let Ok(store) = state.store.lock() else {
             return;
         };
-        let locale = store
-            .get_setting("ui_language")
-            .ok()
-            .flatten()
-            .or_else(|| {
-                std::env::var("LANG")
-                    .ok()
-                    .filter(|value| value.to_ascii_lowercase().starts_with("zh"))
-                    .map(|_| "zh-CN".to_string())
-            })
-            .unwrap_or_else(|| "en-US".to_string());
+        let locale = ui_locale(app);
         let account_label = store
             .get_account(account_id)
             .ok()
@@ -168,6 +176,30 @@ pub fn notify_new_mail(app: &AppHandle, account_id: i64, inbox_folder_id: i64, n
     let _ = app.notification().builder().title(title).body(body).show();
 }
 
+/// Build the (title, body) pair for a queued send that exhausted its retries.
+fn compose_failure_payload(locale: &str, subject: &str, error: &str) -> (String, String) {
+    let subject = truncate_chars(subject, 40);
+    let error = truncate_chars(error, 80);
+    if is_chinese(locale) {
+        (
+            "发送失败 · 已停止自动重试".to_string(),
+            format!("「{subject}」{error}；请重新编辑并手动发送。"),
+        )
+    } else {
+        (
+            "Sending failed · retries stopped".to_string(),
+            format!("\"{subject}\" {error}; please edit and send manually."),
+        )
+    }
+}
+
+/// Notify the user that a scheduled or undo-window message could not be sent.
+pub fn notify_send_failure(app: &AppHandle, subject: &str, error: &str) {
+    let locale = ui_locale(app);
+    let (title, body) = compose_failure_payload(&locale, subject, error);
+    let _ = app.notification().builder().title(title).body(body).show();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -213,5 +245,17 @@ mod tests {
         assert!(body.chars().count() < 70);
         let (_, empty_body) = compose_payload("en-US", "Lin", 1, &[], "Chen", "");
         assert_eq!(empty_body, "Chen: (no subject)");
+    }
+
+    #[test]
+    fn send_failure_notification_is_localised_and_truncated() {
+        let (zh_title, zh_body) =
+            compose_failure_payload("zh-CN", "季度报告", "发送失败：SMTP 认证被拒绝");
+        assert_eq!(zh_title, "发送失败 · 已停止自动重试");
+        assert!(zh_body.contains("季度报告"));
+        assert!(zh_body.contains("SMTP 认证被拒绝"));
+        let (en_title, en_body) = compose_failure_payload("en-US", "Report", "auth rejected");
+        assert_eq!(en_title, "Sending failed · retries stopped");
+        assert!(en_body.contains("Report"));
     }
 }
