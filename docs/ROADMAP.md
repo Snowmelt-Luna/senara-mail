@@ -1,5 +1,6 @@
 # Senara Mail 迭代路线图（ROADMAP）
 
+> **开发者文档**：普通用户请先看 [README](../README.md)、[使用指南](USER_GUIDE.md) 与 [隐私说明](PRIVACY.md)。
 > 配合 [`OUTLINE.md`](OUTLINE.md)（产品与架构的定稿大纲）使用：OUTLINE 回答“做成什么样”，本文回答“按什么顺序做、每片怎么验收”。
 > 状态标记：`[x]` 已完成并合并；`[~]` 已提交 PR 待合并；`[ ]` 待开始。
 

@@ -1,5 +1,6 @@
 # Senara Mail 开发大纲（v0.2）
 
+> **开发者文档**：普通用户请先看 [README](../README.md)、[使用指南](USER_GUIDE.md) 与 [隐私说明](PRIVACY.md)。
 > 状态：定稿 v0.2 · 2026-12-23 · 已由项目负责人逐条拍板（待定项已清零）
 > 产品显示名：**Senara Mail**（品牌：Senara；Mail 为旗下一个应用）
 > GitHub 仓库名：`senara-mail` · 本地工作目录：`E:/Projects/Senara Email`

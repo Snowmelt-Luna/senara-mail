@@ -1,5 +1,6 @@
 # Senara Mail 架构说明（ARCHITECTURE）
 
+> **开发者文档**：普通用户请先看 [README](../README.md)、[使用指南](USER_GUIDE.md) 与 [隐私说明](PRIVACY.md)。
 > 产品决策与功能范围见 [`OUTLINE.md`](OUTLINE.md)；迭代顺序见 [`ROADMAP.md`](ROADMAP.md)。本文描述代码分层、模块边界与数据流，是贡献者改代码前应读的说明。
 
 ## 1. 分层与依赖方向

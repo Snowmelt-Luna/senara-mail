@@ -1,5 +1,7 @@
 # M1 性能与验收实测记录
 
+> **开发者文档**：普通用户请先看 [README](../README.md)、[使用指南](USER_GUIDE.md) 与 [隐私说明](PRIVACY.md)。
+
 日期：2026-12-24（Windows 开发机，Rust debug 构建，SQLite WAL + FTS5 trigram，数据本地文件）
 
 ## 测试方法
