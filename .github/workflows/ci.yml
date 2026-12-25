@@ -59,7 +59,7 @@ jobs:
           components: rustfmt, clippy
       - uses: swatinem/rust-cache@v2
       - run: cargo fmt --all -- --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo clippy -p mail-core -p mail-store --all-targets -- -D warnings
       - run: cargo test -p mail-core -p mail-store
 
   tauri-check:
@@ -87,8 +87,11 @@ jobs:
         working-directory: apps/desktop
         run: pnpm install --frozen-lockfile && pnpm build
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
       - uses: swatinem/rust-cache@v2
       - run: cargo check --workspace
+      - run: cargo clippy --workspace --all-targets -- -D warnings
 
   meta:
     runs-on: ubuntu-latest
