@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="34" viewBox="0 0 760 34" role="img" aria-label="Senara Mail badges: v1.0.0, Windows macOS Linux, GPLv3, no ads telemetry or AI">
+  <style>
+    .lbl { font: 600 11px 'Segoe UI', Arial, sans-serif; fill: #fbf9f4; }
+    .val { font: 600 12px 'Segoe UI', 'Noto Sans SC', Arial, sans-serif; fill: #1e1c19; }
+    .brass { font: 600 12px 'Segoe UI', 'Noto Sans SC', Arial, sans-serif; fill: #76592f; }
+    .box { fill: #fbf9f4; stroke: #c9a876; stroke-width: 1; }
+    .solid { fill: #8a6a3e; }
+  </style>
+  <rect x="0.5" y="0.5" width="132" height="33" rx="4" fill="#f5f0e6" stroke="#c9a876"/>
+  <rect x="0.5" y="0.5" width="54" height="33" rx="4" class="solid"/>
+  <rect x="48" y="0.5" width="6" height="33" class="solid"/>
+  <text x="27" y="21" text-anchor="middle" class="lbl">VERSION</text>
+  <text x="93" y="21" text-anchor="middle" class="val">1.0.0</text>
+
+  <rect x="142.5" y="0.5" width="230" height="33" rx="4" class="box"/>
+  <text x="257" y="21" text-anchor="middle" class="val">Windows · macOS · Linux</text>
+
+  <rect x="382.5" y="0.5" width="94" height="33" rx="4" class="box"/>
+  <text x="429" y="21" text-anchor="middle" class="val">GPLv3 开源</text>
+
+  <rect x="486.5" y="0.5" width="264" height="33" rx="4" class="box"/>
+  <text x="618" y="21" text-anchor="middle" class="brass">零广告 · 零遥测 · 零 AI · 本地优先</text>
+</svg>

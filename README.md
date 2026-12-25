@@ -1,13 +1,39 @@
-# Senara Mail
+<p align="center">
+  <img src="assets/hero.png" alt="Senara Mail — 把收件箱，还给邮件本身" width="100%" />
+</p>
 
-> **把收件箱，还给邮件本身。**
-> 一张安静的纸感信纸、一台只属于你的本地邮箱客户端——没有广告，没有会员，没有遥测，没有 AI 打扰。
+<p align="center">
+  <img src="assets/badges.svg" alt="v1.0.0 · Windows macOS Linux · GPLv3 开源 · 零广告零遥测零 AI" />
+</p>
 
-Senara Mail 是一款免费、开源、跨平台的桌面邮件客户端（Windows / macOS / Linux）。它把邮件完整保存在你自己的电脑上，直连你添加的邮箱服务器，不经过任何中间云；界面采用浅色纸感信纸风，功能足够丰富，却始终克制、不臃肿。
+<h3 align="center">一封邮件，本该是一张安静的信纸</h3>
 
-- 当前版本：**v1.0.0**（已发布，[下载安装包](https://github.com/Snowmelt-Luna/senara-mail/releases)）
-- 开源协议：GPLv3，代码完全公开可审计
-- 新手必读：[5 分钟上手与完整使用指南](docs/USER_GUIDE.md) · [隐私与数据说明](docs/PRIVACY.md)
+<p align="center">
+  Senara Mail 是一款免费、开源、本地优先的桌面邮件客户端。<br />
+  纸感信纸风、功能足够丰富，却始终克制——没有广告，没有会员，没有遥测，没有 AI 打扰。
+</p>
+
+---
+
+## 一眼看懂
+
+| | | |
+| :---: | :---: | :---: |
+| <img src="assets/icons/envelope.svg" width="24" alt="" /> **实时收信，离线可读**<br />IMAP IDLE 实时同步，断网照样翻旧信、搜全文 | <img src="assets/icons/shield.svg" width="24" alt="" /> **数据只在你本机**<br />邮件存本地，密码进系统钥匙串，直连邮箱服务器 | <img src="assets/icons/bell-off.svg" width="24" alt="" /> **安静不打扰**<br />零广告、零会员、零遥测、零 AI，通知合并不刷屏 |
+| <img src="assets/icons/feather.svg" width="24" alt="" /> **写信有分寸**<br />富文本与 Markdown 快捷输入、签名模板、定时发送、发送后撤回 | <img src="assets/icons/search.svg" width="24" alt="" /> **找信快**<br />中文全文搜索 + `from:` / `has:附件` 等语法，会话聚合不刷屏 | <img src="assets/icons/clock.svg" width="24" alt="" /> **效率可开关**<br />11 项增强各自独立开关，关掉不留残影 |
+| <img src="assets/icons/folder.svg" width="24" alt="" /> **整理自如**<br />收件规则、黑白名单、智能文件夹、导出与打印 / PDF | <img src="assets/icons/portable.svg" width="24" alt="" /> **随你而行**<br />Windows 便携版 `--data-dir`，邮件库与附件跟着目录走 | <img src="assets/icons/keyboard.svg" width="24" alt="" /> **顺手快捷**<br />`Ctrl+K` 指令中心、可自定义单键快捷键、中英双语 |
+
+## 界面预览
+
+> 以下为演示数据下的真实界面渲染预览。
+
+**主界面 · 纸感三栏、会话聚合与安静阅读**
+
+![Senara Mail 主界面预览](assets/preview-main.png)
+
+**写信窗口 · 富文本、附件与定时发送**
+
+![Senara Mail 写信窗口预览](assets/preview-compose.png)
 
 ---
 
@@ -31,7 +57,7 @@ Senara Mail 是一款免费、开源、跨平台的桌面邮件客户端（Windo
 
 ## 五分钟开始
 
-1. **下载**：前往 [Releases](https://github.com/Snowmelt-Luna/senara-mail/releases)，按系统选择：
+1. **下载**：前往 [GitHub Releases](https://github.com/Snowmelt-Luna/senara-mail/releases)，按系统选择：
 
    | 系统 | 推荐文件 |
    |---|---|
@@ -45,7 +71,7 @@ Senara Mail 是一款免费、开源、跨平台的桌面邮件客户端（Windo
 3. **添加账号**：点「添加账号」，输入邮箱地址会自动识别服务商；**密码栏请填授权码 / 应用专用密码，不是邮箱登录密码**。各邮箱怎么拿授权码，见 [账号配置一步步来](docs/USER_GUIDE.md#添加账号)。
 4. **开始使用**：邮件会自动同步到本地，之后断网也能读、能搜。
 
-> 不会用？从 [完整使用指南](docs/USER_GUIDE.md) 开始，里面有配图级步骤、搜索示例和快捷键速查表。
+> 不会用？从 [完整使用指南](docs/USER_GUIDE.md) 开始，里面有授权码获取步骤、搜索示例和快捷键速查表。
 
 ---
 
@@ -64,30 +90,13 @@ Senara Mail 不内置任何 OAuth client id，也不要求你在第三方页面�
 
 ---
 
-## 你会用到的功能
+## 安全阅读与隐私
 
-**收发与离线**
-- IMAP IDLE 实时收信、增量同步、断线自动重连；所有邮件与附件存本地，断网照样翻旧信、搜全文。
-- 富文本写信（加粗、斜体、下划线、列表、引用、行内代码，也支持 Markdown 快捷输入）、附件（单文件上限 25 MB）、回复 / 回复全部 / 转发自动带引用与原附件。
-- 多签名、邮件模板、联系人自动补全、定时发送，以及**发送后短时撤回窗口**——点错了还有反悔的机会。
+- 远程图片**默认不加载**，避免发件人通过小图片追踪你是否打开邮件；需要时一键显示，邮件里的 `cid:` 内联图照常显示。
+- HTML 邮件经过消毒并在无脚本沙箱中阅读，链接点开走系统浏览器；纯文本模式可一键切换。
+- 凭据只进系统钥匙串，不入库、不入日志；无自有服务器、无行为遥测、无 AI。
 
-**找信与整理**
-- 会话聚合：来回几封邮件归成一条，不再刷屏。
-- 全文搜索：中文短词也能搜；支持 `from:`、`to:`、`subject:`、`has:attachments`、`is:unread`、`since:`、`before:` 等语法，例如 `from:财务 has:附件 since:2026-11-01`。
-- 收件规则与黑 / 白名单：按发件人、域名、主题自动标记已读、星标、移动或删除。
-- 保存的搜索 / 智能文件夹、`Ctrl+K` 指令中心、可自定义单键快捷键。
-
-**安静与克制**
-- 远程图片默认不加载，避免发件人通过小图片追踪你是否打开邮件；需要时一键显示，邮件里的 `cid:` 内联图照常显示。
-- HTML 邮件经过消毒并在无脚本沙箱里阅读，链接点开走系统浏览器；纯文本模式可一键切换。
-- 每轮新信合并为一条系统通知；托盘常驻、未读角标、关闭窗口默认最小化到托盘（`Ctrl+Q` 真退出）；中英双语可随时切换。
-
-**随你掌控**
-- 11 项增强功能（会话聚合、规则、签名、模板、定时发送、撤回窗口、联系人补全、保存搜索、指令中心、自定义快捷键、导出）都有独立开关，关掉不留残影。
-- 导出 `.eml` / `.html` / `.md`，打印 / 存 PDF；列表密度与阅读栏宽可调。
-- Windows 便携版支持 `--data-dir .\data`，邮件库与附件跟着 U 盘 / 随目录走。
-
-性能实测：10,000 封邮件首同步 2.70–5.80 秒，最长搜索 14.44 毫秒，冷开本地库 8.70 毫秒，桌面工作集约 32.8 MB（详见 [性能记录](docs/PERFORMANCE.md)）。
+完整说明见 [`docs/PRIVACY.md`](docs/PRIVACY.md)。性能实测：10,000 封邮件首同步 2.70–5.80 秒，最长搜索 14.44 毫秒，冷开本地库 8.70 毫秒，桌面工作集约 32.8 MB（详见 [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)）。
 
 ---
 
@@ -98,8 +107,6 @@ Senara Mail 不内置任何 OAuth client id，也不要求你在第三方页面�
 - AI 功能（一个入口都不留）
 - 自有云端中转服务器（直连你添加的邮箱服务器，数据只在本机）
 - 内置 OAuth client id：不注册、不内置任何 OAuth 应用凭据
-
-完整隐私说明见 [`docs/PRIVACY.md`](docs/PRIVACY.md)。
 
 ---
 
@@ -124,6 +131,7 @@ crates/
   mail-core/        纯 Rust 邮件内核（IMAP/SMTP、MIME、同步引擎、HTML 消毒）——不依赖 Tauri
   mail-store/       SQLite + FTS5 本地存储
 apps/desktop/       Tauri 2 外壳（src-tauri/）+ React 19 前端（src/）
+assets/             品牌海报、徽章、线稿图标与界面预览图
 scripts/            字体下载 / 子集化、图标渲染、字符集生成
 .github/workflows/  CI（PR 三端校验）与 Release（推 v* tag 自动发布）
 ```
