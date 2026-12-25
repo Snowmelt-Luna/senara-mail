@@ -26,12 +26,12 @@
 
 | 系统 | 文件 | 说明 |
 |---|---|---|
-| Windows | `Senara.Mail_1.0.0_x64-setup.exe` | 安装版，推荐 |
-| Windows | `SenaraMail_v1.0.0_windows-x64_portable.zip` | 免安装便携版，解压后运行 `senara-mail.exe` |
-| macOS（Apple 芯片 M1/M2/M3/M4） | `Senara.Mail_1.0.0_aarch64.dmg` | 拖进「应用程序」 |
-| macOS（Intel 芯片） | `Senara.Mail_1.0.0_x64.dmg` | 拖进「应用程序」 |
-| Linux（x64） | `Senara.Mail_1.0.0_amd64.AppImage` 或 `.deb` | AppImage 可直接运行 |
-| Linux（ARM64） | `Senara.Mail_1.0.0_aarch64.AppImage` 或 `.deb` | — |
+| Windows | `Senara.Mail_1.0.1_x64-setup.exe` | 安装版，推荐 |
+| Windows | `SenaraMail_v1.0.1_windows-x64_portable.zip` | 免安装便携版，解压后运行 `senara-mail.exe` |
+| macOS（Apple 芯片 M1/M2/M3/M4） | `Senara.Mail_1.0.1_aarch64.dmg` | 拖进「应用程序」 |
+| macOS（Intel 芯片） | `Senara.Mail_1.0.1_x64.dmg` | 拖进「应用程序」 |
+| Linux（x64） | `Senara.Mail_1.0.1_amd64.AppImage` 或 `.deb` | AppImage 可直接运行 |
+| Linux（ARM64） | `Senara.Mail_1.0.1_aarch64.AppImage` 或 `.deb` | — |
 
 不确定 macOS 芯片类型？点左上角  →「关于本机」，看到「Apple M…」选 aarch64，看到「Intel」选 x64。
 
@@ -41,7 +41,7 @@
 
 - **Windows**：SmartScreen 提示「Windows 已保护你的电脑」→ 点 **更多信息** → **仍要运行**。
 - **macOS**：提示「无法打开，因为来自身份不明的开发者」→ 打开「系统设置 → 隐私与安全性」，在「安全性」处点 **仍要打开**；或在终端执行 `xattr -dr com.apple.quarantine /Applications/Senara\ Mail.app` 后重新打开。
-- **Linux**：AppImage 若无法双击运行，先 `chmod +x Senara.Mail_1.0.0_amd64.AppImage`。
+- **Linux**：AppImage 若无法双击运行，先 `chmod +x Senara.Mail_1.0.1_amd64.AppImage`。
 
 首次打开会看到「添加账号」引导页，填完第一个账号即可开始收信。
 

@@ -71,6 +71,7 @@ export default function App() {
   const bodyError = useMail((state) => state.bodyError);
   const attachments = useMail((state) => state.attachments);
   const cidMap = useMail((state) => state.cidMap);
+  const threadMessages = useMail((state) => state.threadMessages);
   const syncStates = useMail((state) => state.syncStates);
   const unreadCounts = useMail((state) => state.unreadCounts);
   const totalUnread = useMail((state) => state.totalUnread);
@@ -110,8 +111,11 @@ export default function App() {
     [threads, selectedMessageId],
   );
   const selectedMessage = useMemo(
-    () => listMessages.find((message) => message.id === selectedMessageId) ?? null,
-    [listMessages, selectedMessageId],
+    () =>
+      listMessages.find((message) => message.id === selectedMessageId) ??
+      threadMessages.find((message) => message.id === selectedMessageId) ??
+      null,
+    [listMessages, threadMessages, selectedMessageId],
   );
 
   const runNamedSearch = async (query: string, name: string, id: number | null = null) => {
@@ -700,7 +704,13 @@ export default function App() {
         error={bodyError}
         attachments={attachments}
         cidMap={cidMap}
-        threadMessages={threading && activeThread ? activeThread.messages : []}
+        threadMessages={
+          threading
+            ? threadMessages.length > 0
+              ? threadMessages
+              : (activeThread?.messages ?? [])
+            : []
+        }
         onSelectThreadMessage={(messageId) => void selectMessage(messageId)}
         onToggleStar={(message) => void toggleStar(message)}
         onSetRead={(message, read) => void setRead(message, read)}

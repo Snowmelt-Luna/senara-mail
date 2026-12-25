@@ -48,6 +48,7 @@ function referenceIds(message: Message): string[] {
 }
 
 function rootIdFor(message: Message): string {
+  if (message.threadId != null) return `thread:${message.threadId}`;
   const refs = referenceIds(message);
   if (refs.length > 0) return refs[0];
   if (message.inReplyTo) {
@@ -82,6 +83,7 @@ export function threadKeys(messages: Message[]): Map<number, string> {
   }
 
   const keyFor = (message: Message): string => {
+    if (message.threadId != null) return `thread:${message.threadId}`;
     let current = message;
     const seen = new Set<number>([current.id]);
     for (let step = 0; step < 32; step += 1) {

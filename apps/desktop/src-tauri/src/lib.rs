@@ -272,6 +272,7 @@ pub fn run() {
             api::remove_account,
             api::list_folders,
             api::list_messages,
+            api::list_thread_messages,
             api::get_message,
             api::get_message_body,
             api::search_messages,

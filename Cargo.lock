@@ -2306,7 +2306,7 @@ dependencies = [
 
 [[package]]
 name = "mail-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ammonia",
  "async-imap",
@@ -2337,7 +2337,7 @@ dependencies = [
 
 [[package]]
 name = "mail-store"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "mail-core",
  "rusqlite",
@@ -3515,7 +3515,7 @@ dependencies = [
 
 [[package]]
 name = "senara-mail"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64 0.22.1",
  "keyring",

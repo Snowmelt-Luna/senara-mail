@@ -2,6 +2,31 @@
 
 本文件记录 Senara Mail 的用户可见变化与重要工程变更，格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+## [1.0.1] - 2026-12-25
+
+打磨版：可靠性、性能、无障碍与跨文件夹会话完善。
+
+### Added
+- 跨文件夹持久会话：入库时按 RFC 5322 引用链与主题归一化分配持久 `thread_id`（schema v5 索引），阅读窗会话切换条可显示收件箱与已发送中的同一会话消息
+- Playwright E2E 冒烟与键盘可达性回归脚本 `scripts/e2e-smoke.py`（本地一键复跑，覆盖启动、快捷键、搜索语法、会话切换、写信发送与设置语义）
+
+### Fixed
+- 同步任务在服务器暂无可选文件夹时不再永久停止，改为退避重连，服务端新建文件夹后自动恢复
+- 定时发送 / 发送撤回窗口的失败投递不再每秒无限重试：改为指数退避（10s → 30s → 2m → 10m），连续 5 次失败后发系统通知并移除队列，避免静默丢失与 SMTP 轰炸
+- 导出 `.eml/.html/.md` 的文件名保留中文等非 ASCII 字符，并清理路径分隔符
+- 快速切换账号 / 文件夹 / 搜索时的异步响应不再覆盖当前选择
+- 全工作区 `cargo clippy --workspace --all-targets -D warnings` 通过（CI 检查范围调整到 tauri-check 三端矩阵）
+
+### Performance
+- schema v4 新增未读消息部分索引 `idx_messages_unread`，未读计数与角标刷新不再全表扫描
+- 按需拉取正文串行化并在等待后复查缓存，连点浏览多封邮件不再瞬间建立多个 IMAP 连接
+
+### Changed
+- 列表行与文件夹按钮补充 `aria-label` / `aria-current` 无障碍语义
+- 统一桌面端本地存储锁错误提示实现
+
 ## [1.0.0] - 2026-12-24
 
 Senara Mail 第一个正式版本：一个安静、本地优先、完全免费的桌面邮件客户端。
@@ -19,23 +44,6 @@ Senara Mail 第一个正式版本：一个安静、本地优先、完全免费�
 - 零广告、零会员、零遥测、零 AI、无自有服务器、不内置 OAuth client id（决策 #24）。
 - 零密钥、零 Secrets 全自动发布；不设后台更新器，新版本从 GitHub Releases 手动下载（决策 #25）。
 - 三端 CI 与 Release 全绿，共 8 个安装包资产；详见 [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) 与 [`docs/ROADMAP.md`](docs/ROADMAP.md)。
-
-## [Unreleased]
-
-### Fixed
-- 同步任务在服务器暂无可选文件夹时不再永久停止，改为退避重连，服务端新建文件夹后自动恢复
-- 定时发送 / 发送撤回窗口的失败投递不再每秒无限重试：改为指数退避（10s → 30s → 2m → 10m），连续 5 次失败后发系统通知并移除队列，避免静默丢失与 SMTP 轰炸
-- 导出 `.eml/.html/.md` 的文件名保留中文等非 ASCII 字符，并清理路径分隔符
-- 快速切换账号 / 文件夹 / 搜索时的异步响应不再覆盖当前选择
-- 全工作区 `cargo clippy --workspace --all-targets -D warnings` 通过（CI 检查范围同步扩大）
-
-### Performance
-- schema v4 新增未读消息部分索引 `idx_messages_unread`，未读计数与角标刷新不再全表扫描
-- 按需拉取正文串行化并在等待后复查缓存，连点浏览多封邮件不再瞬间建立多个 IMAP 连接
-
-### Changed
-- 列表行与文件夹按钮补充 `aria-label` / `aria-current` 无障碍语义
-- 统一桌面端本地存储锁错误提示实现
 
 ### Added
 - `mail-core::imap`：IMAP 内核（修改版 UTF-7、QQ/163/126/自定义预设、隐式 TLS 与 STARTTLS、`LIST` / `SELECT` / `UID SEARCH` / `UID FETCH` / `UID STORE` / `APPEND` / `IDLE` / `LOGOUT`）
@@ -70,5 +78,6 @@ Senara Mail 第一个正式版本：一个安静、本地优先、完全免费�
 - `mail-store` 初始模块：WAL 打开与 FTS5 可用性校验
 
 [1.0.0]: https://github.com/Snowmelt-Luna/senara-mail/releases/tag/v1.0.0
-[Unreleased]: https://github.com/Snowmelt-Luna/senara-mail/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Snowmelt-Luna/senara-mail/compare/v1.0.1...HEAD
 [0.1.0]: https://github.com/Snowmelt-Luna/senara-mail/releases/tag/v0.1.0
+[1.0.1]: https://github.com/Snowmelt-Luna/senara-mail/releases/tag/v1.0.1

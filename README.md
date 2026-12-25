@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/badges.svg" alt="v1.0.0 · Windows macOS Linux · GPLv3 开源 · 零广告零遥测零 AI" />
+  <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/badges.svg" alt="v1.0.1 · Windows macOS Linux · GPLv3 开源 · 零广告零遥测零 AI" />
 </p>
 
 <h3 align="center">一封邮件，本该是一张安静的信纸</h3>
@@ -61,11 +61,11 @@
 
    | 系统 | 推荐文件 |
    |---|---|
-   | Windows | `Senara.Mail_1.0.0_x64-setup.exe`（安装版），或 `SenaraMail_v1.0.0_windows-x64_portable.zip`（免安装便携版，解压即用） |
-   | macOS（Apple 芯片） | `Senara.Mail_1.0.0_aarch64.dmg` |
-   | macOS（Intel 芯片） | `Senara.Mail_1.0.0_x64.dmg` |
-   | Linux（x64） | `Senara.Mail_1.0.0_amd64.AppImage` 或 `Senara.Mail_1.0.0_amd64.deb` |
-   | Linux（ARM64） | `Senara.Mail_1.0.0_aarch64.AppImage` 或 `Senara.Mail_1.0.0_arm64.deb` |
+   | Windows | `Senara.Mail_1.0.1_x64-setup.exe`（安装版），或 `SenaraMail_v1.0.1_windows-x64_portable.zip`（免安装便携版，解压即用） |
+   | macOS（Apple 芯片） | `Senara.Mail_1.0.1_aarch64.dmg` |
+   | macOS（Intel 芯片） | `Senara.Mail_1.0.1_x64.dmg` |
+   | Linux（x64） | `Senara.Mail_1.0.1_amd64.AppImage` 或 `Senara.Mail_1.0.1_amd64.deb` |
+   | Linux（ARM64） | `Senara.Mail_1.0.1_aarch64.AppImage` 或 `Senara.Mail_1.0.1_arm64.deb` |
 
 2. **首次运行**：安装包暂未购买付费代码签名证书，系统可能提示「未知发布者」，这是正常现象，放行方式见 [常见问题](docs/USER_GUIDE.md#常见问题)。
 3. **添加账号**：点「添加账号」，输入邮箱地址会自动识别服务商；**密码栏请填授权码 / 应用专用密码，不是邮箱登录密码**。各邮箱怎么拿授权码，见 [账号配置一步步来](docs/USER_GUIDE.md#添加账号)。
@@ -157,7 +157,7 @@ cd ../.. && cargo test --workspace
 推送版本 tag 即触发 GitHub Actions 三端矩阵构建并创建 Release，无需配置任何密钥或 Secrets：
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0
+git tag v1.0.1 && git push origin v1.0.1
 ```
 
 ### 许可与立场

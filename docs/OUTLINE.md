@@ -456,4 +456,6 @@ senara-mail/                      # 仓库（crates 不带 senara- 前缀）
 - **P0 缺陷修复**：全工作区 clippy 通过并将 CI 门禁扩至 `--workspace --all-targets`；同步任务无可选文件夹改为可重连；定时/撤回队列失败改为指数退避并在 5 次失败后发通知；导出文件名保留 Unicode；前端切换账号/文件夹/搜索加代际令牌防竞态。
 - **P1 性能与无障碍**：schema v4（`pending_sends.attempts` / `last_error` + 未读部分索引 `idx_messages_unread`，迁移幂等）；`get_message_body` 串行化与缓存复查防 IMAP 连接风暴；列表行与文件夹按钮补 aria 语义。
 - **P2 重构**：`lock_error()` 与通知语言解析收敛到公共位置，新增 5 项回归测试（迁移幂等、失败记录与重排、退避序列、导出文件名、可重连错误分类）。
+- **跨文件夹持久会话**（schema v5 索引）：`insert_messages` 按 RFC 5322 引用链与主题归一化（30 天窗口）分配持久 `thread_id` 并维护 `threads` 表；新增 `list_thread_messages` 命令，阅读窗会话切换条可跨收件箱 / 已发送展示同一会话；新增 3 项后端 + 1 项前端回归测试，10,000 封首同步 5.14 s 仍在基线内。
+- **E2E 与版本**：`scripts/e2e-smoke.py` Playwright 冒烟与键盘可达性全绿；四处版本统一 `1.0.1`，打 `v1.0.1` tag 发布。
 

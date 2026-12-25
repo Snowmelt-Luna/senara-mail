@@ -195,6 +195,17 @@ pub fn list_messages(
 }
 
 #[tauri::command]
+pub fn list_thread_messages(
+    state: State<'_, AppState>,
+    thread_id: i64,
+) -> Result<Vec<Message>, String> {
+    let store = state.store.lock().map_err(|_| lock_error())?;
+    store
+        .list_thread_messages(thread_id, 200)
+        .map_err(|err| err.to_string())
+}
+
+#[tauri::command]
 pub fn get_message(state: State<'_, AppState>, message_id: i64) -> Result<Option<Message>, String> {
     let store = state.store.lock().map_err(|_| lock_error())?;
     store.get_message(message_id).map_err(|err| err.to_string())

@@ -3,7 +3,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use rusqlite::types::Value;
-use rusqlite::{Connection, OptionalExtension, Row, params};
+use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 
 use crate::StoreError;
 use mail_core::mime::ParsedMessage;
@@ -96,6 +96,120 @@ fn map_folder(row: &Row<'_>) -> rusqlite::Result<Folder> {
         uid_validity: row.get(7)?,
         last_synced_uid: row.get(8)?,
     })
+}
+
+const THREAD_SUBJECT_WINDOW: i64 = 30 * 24 * 3600;
+const SUBJECT_PREFIXES: [&str; 9] = [
+    "re:",
+    "fwd:",
+    "fw:",
+    "回复:",
+    "回复：",
+    "答复:",
+    "答复：",
+    "转发:",
+    "转发：",
+];
+
+fn normalize_thread_subject(subject: &str) -> String {
+    let mut current = subject.trim().to_string();
+    for _ in 0..32 {
+        let lower = current.to_ascii_lowercase();
+        let stripped = SUBJECT_PREFIXES.iter().find_map(|prefix| {
+            lower
+                .starts_with(prefix)
+                .then(|| current[prefix.len()..].trim_start().to_string())
+        });
+        match stripped {
+            Some(next) if next != current => current = next,
+            _ => break,
+        }
+    }
+    current
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_ascii_lowercase()
+}
+
+fn thread_chain_ids(msg: &NewMessage) -> Vec<String> {
+    let mut ids: Vec<String> = Vec::new();
+    let mut push = |raw: &str| {
+        let id = raw.trim().trim_matches(['<', '>']).trim();
+        if !id.is_empty() && !ids.iter().any(|existing| existing == id) {
+            ids.push(id.to_string());
+        }
+    };
+    for raw in msg.references.as_deref().unwrap_or("").split_whitespace() {
+        push(raw);
+    }
+    for raw in [msg.in_reply_to.as_deref(), msg.message_id.as_deref()]
+        .into_iter()
+        .flatten()
+    {
+        push(raw);
+    }
+    ids
+}
+
+/// Resolve a persistent thread id shared by messages across folders: first by
+/// RFC 5322 ancestry, then by normalised subject inside a 30-day window, and
+/// finally by creating a new thread row.
+fn assign_thread_id(
+    tx: &Transaction<'_>,
+    account_id: i64,
+    msg: &NewMessage,
+    date_ts: i64,
+) -> Result<i64, StoreError> {
+    let ids = thread_chain_ids(msg);
+    if !ids.is_empty() {
+        let placeholders = vec!["?"; ids.len()].join(", ");
+        let sql = format!(
+            "SELECT thread_id FROM messages \
+             WHERE account_id = ?1 AND thread_id IS NOT NULL AND message_id IN ({placeholders}) \
+             ORDER BY id LIMIT 1"
+        );
+        let mut params_vec: Vec<Value> = vec![Value::Integer(account_id)];
+        params_vec.extend(ids.into_iter().map(Value::Text));
+        let found = tx
+            .prepare(&sql)?
+            .query_row(rusqlite::params_from_iter(params_vec), |row| {
+                row.get::<_, i64>(0)
+            })
+            .optional()?;
+        if let Some(thread_id) = found {
+            return Ok(thread_id);
+        }
+    }
+
+    let subject_norm = normalize_thread_subject(&msg.subject);
+    if !subject_norm.is_empty() {
+        let found: Option<i64> = tx
+            .query_row(
+                "SELECT id FROM threads \
+                 WHERE account_id = ?1 AND subject_norm = ?2 \
+                   AND last_message_at BETWEEN ?3 AND ?4 \
+                 ORDER BY last_message_at DESC LIMIT 1",
+                params![
+                    account_id,
+                    subject_norm,
+                    date_ts - THREAD_SUBJECT_WINDOW,
+                    date_ts + THREAD_SUBJECT_WINDOW
+                ],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(thread_id) = found {
+            return Ok(thread_id);
+        }
+    }
+
+    Ok(tx.query_row(
+        "INSERT INTO threads (account_id, subject_norm, last_message_at, message_count) \
+         VALUES (?1, ?2, ?3, 0) RETURNING id",
+        params![account_id, subject_norm, date_ts],
+        |row| row.get(0),
+    )?)
 }
 
 fn map_message(row: &Row<'_>) -> rusqlite::Result<Message> {
@@ -378,6 +492,27 @@ impl Store {
                 |row| row.get(0),
             )?;
 
+            // Persistent cross-folder conversation threading. Existing upserts
+            // keep their thread id so re-syncing never splits a conversation.
+            let existing_thread: Option<i64> = tx.query_row(
+                "SELECT thread_id FROM messages WHERE id = ?1",
+                [id],
+                |row| row.get(0),
+            )?;
+            if existing_thread.is_none() {
+                let date_ts = msg.date_ts.max(msg.internal_date);
+                let thread_id = assign_thread_id(&tx, account_id, msg, date_ts)?;
+                tx.execute(
+                    "UPDATE messages SET thread_id = ?1 WHERE id = ?2",
+                    params![thread_id, id],
+                )?;
+                tx.execute(
+                    "UPDATE threads SET message_count = message_count + 1, \
+                     last_message_at = MAX(last_message_at, ?1) WHERE id = ?2",
+                    params![date_ts, thread_id],
+                )?;
+            }
+
             let before = rules::RuleOutcome::from(msg);
             let mut outcome = rules::evaluate(&loaded_rules, account_id, msg, &folder_accounts);
             if outcome.folder_id != msg.folder_id {
@@ -452,6 +587,23 @@ impl Store {
         );
         let mut stmt = self.conn.prepare(&sql)?;
         let rows = stmt.query_map(params![folder_id, limit, offset], map_message)?;
+        Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    }
+
+    /// Messages belonging to a persistent conversation across all folders,
+    /// newest first. Used by the reading pane's thread switcher.
+    pub fn list_thread_messages(
+        &self,
+        thread_id: i64,
+        limit: u32,
+    ) -> Result<Vec<Message>, StoreError> {
+        let sql = format!(
+            "SELECT {MESSAGE_COLUMNS} FROM messages m \
+             WHERE m.thread_id = ?1 AND m.is_deleted = 0 \
+             ORDER BY m.date_ts DESC, m.id DESC LIMIT ?2"
+        );
+        let mut stmt = self.conn.prepare(&sql)?;
+        let rows = stmt.query_map(params![thread_id, limit.min(200)], map_message)?;
         Ok(rows.collect::<Result<Vec<_>, _>>()?)
     }
 

@@ -172,4 +172,19 @@ describe("conversation grouping", () => {
     expect(thread.hasAttachments).toBe(true);
     expect(thread.latest.id).toBe(50);
   });
+
+  it("uses persistent thread ids to group messages across folders", () => {
+    const inbox = msg({ id: 60, folderId: 1, threadId: 7, subject: "合同修订稿" });
+    const sent = msg({
+      id: 61,
+      folderId: 2,
+      threadId: 7,
+      subject: "Re: 合同修订稿",
+      dateTs: BASE_TS - 5900,
+    });
+    const [thread] = groupThreads([sent, inbox]);
+    expect(thread.key).toBe("thread:7");
+    expect(thread.count).toBe(2);
+    expect(thread.messages.map((item) => item.folderId)).toEqual([2, 1]);
+  });
 });

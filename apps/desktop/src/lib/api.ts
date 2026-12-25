@@ -63,6 +63,12 @@ export const api = {
       : mock.listMessages(folderId, limit, offset);
   },
 
+  listThreadMessages(threadId: number): Promise<Message[]> {
+    return isTauri
+      ? invoke<Message[]>("list_thread_messages", { threadId })
+      : mock.listThreadMessages(threadId);
+  },
+
   getMessage(messageId: number): Promise<Message | null> {
     return isTauri
       ? invoke<Message | null>("get_message", { messageId })

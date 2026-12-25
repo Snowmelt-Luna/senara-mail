@@ -28,6 +28,8 @@ export interface MailState {
   bodyError: string | null;
   attachments: Attachment[];
   cidMap: Record<string, string>;
+  threadMessages: Message[];
+  activeThreadId: number | null;
   view: ListView;
   searchQuery: string;
   searchResults: Message[];
@@ -54,6 +56,7 @@ export interface MailState {
   handleMailUpdated: (event: MailUpdatedEvent) => Promise<void>;
   refreshUnread: () => Promise<void>;
   applyUnreadSummary: (summary: UnreadSummary) => void;
+  loadThreadMessages: (threadId: number | null) => Promise<void>;
   clearError: () => void;
 }
 
@@ -83,13 +86,21 @@ export function visibleMessages(
 
 const emptyReading: Pick<
   MailState,
-  "selectedMessageId" | "body" | "bodyError" | "attachments" | "cidMap"
+  | "selectedMessageId"
+  | "body"
+  | "bodyError"
+  | "attachments"
+  | "cidMap"
+  | "threadMessages"
+  | "activeThreadId"
 > = {
   selectedMessageId: null,
   body: null,
   bodyError: null,
   attachments: [],
   cidMap: {},
+  threadMessages: [],
+  activeThreadId: null,
 };
 
 // Generation tokens discard stale async responses when the user switches
@@ -97,6 +108,7 @@ const emptyReading: Pick<
 let selectionGeneration = 0;
 let refreshGeneration = 0;
 let searchGeneration = 0;
+let threadGeneration = 0;
 
 export const useMail = create<MailState>((set, get) => ({
   bootstrapped: false,
@@ -111,6 +123,8 @@ export const useMail = create<MailState>((set, get) => ({
   bodyError: null,
   attachments: [],
   cidMap: {},
+  threadMessages: [],
+  activeThreadId: null,
   view: "folder",
   searchQuery: "",
   searchResults: [],
@@ -225,7 +239,10 @@ export const useMail = create<MailState>((set, get) => ({
       return;
     }
     const message =
-      visibleMessages(get()).find((item) => item.id === messageId) ?? null;
+      visibleMessages(get()).find((item) => item.id === messageId) ??
+      get().threadMessages.find((item) => item.id === messageId) ??
+      null;
+    void get().loadThreadMessages(message?.threadId ?? null);
     set({
       selectedMessageId: messageId,
       body: null,
@@ -388,6 +405,23 @@ export const useMail = create<MailState>((set, get) => ({
       unreadCounts[folder.folderId] = folder.unread;
     }
     set({ unreadCounts, totalUnread: summary.total });
+  },
+
+  loadThreadMessages: async (threadId) => {
+    if (threadId == null) {
+      ++threadGeneration;
+      set({ activeThreadId: null, threadMessages: [] });
+      return;
+    }
+    const gen = ++threadGeneration;
+    set({ activeThreadId: threadId, threadMessages: [] });
+    try {
+      const items = await api.listThreadMessages(threadId);
+      if (gen !== threadGeneration || get().activeThreadId !== threadId) return;
+      set({ threadMessages: items });
+    } catch {
+      // Keep the list-local conversation as a fallback.
+    }
   },
 
   clearError: () => set({ error: null }),

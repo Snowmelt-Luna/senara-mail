@@ -456,6 +456,26 @@ function createDb(): MockDb {
     });
   });
 
+  // Assign persistent thread ids (mirroring the Rust store) so conversations
+  // can be followed across folders, e.g. INBOX original + Sent reply.
+  const threadBySubject = new Map<string, number>();
+  let nextThreadId = 1;
+  for (const message of db.messages) {
+    let subject = message.subject.trim();
+    for (let i = 0; i < 32; i += 1) {
+      const next = subject.replace(/^\s*(re|fwd?|fw|回复|答复|转发)\s*[:：]\s*/i, "");
+      if (next === subject) break;
+      subject = next;
+    }
+    const key = subject.replace(/\s+/g, " ").toLowerCase();
+    let threadId = threadBySubject.get(key);
+    if (threadId == null) {
+      threadId = nextThreadId++;
+      threadBySubject.set(key, threadId);
+    }
+    message.threadId = threadId;
+  }
+
   return db;
 }
 
@@ -547,6 +567,10 @@ export async function listMessages(
   offset = 0,
 ): Promise<Message[]> {
   return clone(sortNewest(db.messages.filter((message) => message.folderId === folderId)).slice(offset, offset + limit));
+}
+
+export async function listThreadMessages(threadId: number): Promise<Message[]> {
+  return clone(sortNewest(db.messages.filter((message) => message.threadId === threadId)));
 }
 
 export async function getMessage(messageId: number): Promise<Message | null> {

@@ -9,7 +9,7 @@ use rusqlite::Connection;
 use crate::StoreError;
 
 /// Latest schema version this build knows how to create / migrate to.
-pub const SCHEMA_VERSION: i32 = 4;
+pub const SCHEMA_VERSION: i32 = 5;
 
 /// All connection-level pragmas. `WAL` is requested for every connection (an
 /// in-memory database simply stays in `memory` journal mode).
@@ -70,6 +70,12 @@ pub(crate) fn migrate(conn: &Connection) -> Result<(), StoreError> {
             tx.execute_batch(SCHEMA_V4)?;
         }
         tx.pragma_update(None, "user_version", 4)?;
+        tx.commit()?;
+    }
+    if current < 5 {
+        let tx = conn.unchecked_transaction()?;
+        tx.execute_batch(SCHEMA_V5)?;
+        tx.pragma_update(None, "user_version", 5)?;
         tx.commit()?;
     }
     Ok(())
@@ -248,4 +254,12 @@ ALTER TABLE pending_sends ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE pending_sends ADD COLUMN last_error TEXT;
 CREATE INDEX IF NOT EXISTS idx_messages_unread
     ON messages(folder_id, account_id) WHERE is_read = 0 AND is_deleted = 0;
+"#;
+
+/// Schema v5: indexes backing persistent cross-folder conversation threading.
+pub(crate) const SCHEMA_V5: &str = r#"
+CREATE INDEX IF NOT EXISTS idx_threads_subject
+    ON threads(account_id, subject_norm, last_message_at DESC);
+CREATE INDEX IF NOT EXISTS idx_messages_account_message_id
+    ON messages(account_id, message_id);
 "#;
