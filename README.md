@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="assets/hero.png" alt="Senara Mail — 把收件箱，还给邮件本身" width="100%" />
+  <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/hero.png" alt="Senara Mail — 把收件箱，还给邮件本身" width="100%" />
 </p>
 
 <p align="center">
-  <img src="assets/badges.svg" alt="v1.0.0 · Windows macOS Linux · GPLv3 开源 · 零广告零遥测零 AI" />
+  <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/badges.svg" alt="v1.0.0 · Windows macOS Linux · GPLv3 开源 · 零广告零遥测零 AI" />
 </p>
 
 <h3 align="center">一封邮件，本该是一张安静的信纸</h3>
@@ -19,9 +19,9 @@
 
 | | | |
 | :---: | :---: | :---: |
-| <img src="assets/icons/envelope.svg" width="24" alt="" /> **实时收信，离线可读**<br />IMAP IDLE 实时同步，断网照样翻旧信、搜全文 | <img src="assets/icons/shield.svg" width="24" alt="" /> **数据只在你本机**<br />邮件存本地，密码进系统钥匙串，直连邮箱服务器 | <img src="assets/icons/bell-off.svg" width="24" alt="" /> **安静不打扰**<br />零广告、零会员、零遥测、零 AI，通知合并不刷屏 |
-| <img src="assets/icons/feather.svg" width="24" alt="" /> **写信有分寸**<br />富文本与 Markdown 快捷输入、签名模板、定时发送、发送后撤回 | <img src="assets/icons/search.svg" width="24" alt="" /> **找信快**<br />中文全文搜索 + `from:` / `has:附件` 等语法，会话聚合不刷屏 | <img src="assets/icons/clock.svg" width="24" alt="" /> **效率可开关**<br />11 项增强各自独立开关，关掉不留残影 |
-| <img src="assets/icons/folder.svg" width="24" alt="" /> **整理自如**<br />收件规则、黑白名单、智能文件夹、导出与打印 / PDF | <img src="assets/icons/portable.svg" width="24" alt="" /> **随你而行**<br />Windows 便携版 `--data-dir`，邮件库与附件跟着目录走 | <img src="assets/icons/keyboard.svg" width="24" alt="" /> **顺手快捷**<br />`Ctrl+K` 指令中心、可自定义单键快捷键、中英双语 |
+| <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/envelope.svg" width="24" alt="" /> **实时收信，离线可读**<br />IMAP IDLE 实时同步，断网照样翻旧信、搜全文 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/shield.svg" width="24" alt="" /> **数据只在你本机**<br />邮件存本地，密码进系统钥匙串，直连邮箱服务器 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/bell-off.svg" width="24" alt="" /> **安静不打扰**<br />零广告、零会员、零遥测、零 AI，通知合并不刷屏 |
+| <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/feather.svg" width="24" alt="" /> **写信有分寸**<br />富文本与 Markdown 快捷输入、签名模板、定时发送、发送后撤回 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/search.svg" width="24" alt="" /> **找信快**<br />中文全文搜索 + `from:` / `has:附件` 等语法，会话聚合不刷屏 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/clock.svg" width="24" alt="" /> **效率可开关**<br />11 项增强各自独立开关，关掉不留残影 |
+| <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/folder.svg" width="24" alt="" /> **整理自如**<br />收件规则、黑白名单、智能文件夹、导出与打印 / PDF | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/portable.svg" width="24" alt="" /> **随你而行**<br />Windows 便携版 `--data-dir`，邮件库与附件跟着目录走 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/keyboard.svg" width="24" alt="" /> **顺手快捷**<br />`Ctrl+K` 指令中心、可自定义单键快捷键、中英双语 |
 
 ## 界面预览
 
@@ -29,11 +29,11 @@
 
 **主界面 · 纸感三栏、会话聚合与安静阅读**
 
-![Senara Mail 主界面预览](assets/preview-main.png)
+![Senara Mail 主界面预览](https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/preview-main.png)
 
 **写信窗口 · 富文本、附件与定时发送**
 
-![Senara Mail 写信窗口预览](assets/preview-compose.png)
+![Senara Mail 写信窗口预览](https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/preview-compose.png)
 
 ---
 
