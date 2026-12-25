@@ -7,6 +7,8 @@ import type {
   Folder,
   MessageTemplate,
   NewRule,
+  OAuthConfig,
+  OAuthConfigInput,
   Rule,
   RuleAction,
   RuleCondition,
@@ -34,10 +36,12 @@ interface SettingsDialogProps {
   ) => void;
   onChangeLanguage: (language: LanguageSetting) => void;
   onRemoveAccount: (accountId: number) => void;
+  /** Re-run the browser OAuth flow for an `oauth2` account. */
+  onReauthAccount: (accountId: number) => Promise<Account>;
   onQuit: () => void;
 }
 
-type Tab = "general" | "features" | "rules" | "compose" | "shortcuts";
+type Tab = "general" | "features" | "rules" | "compose" | "oauth" | "shortcuts";
 
 function Toggle({
   checked,
@@ -92,10 +96,22 @@ export function SettingsDialog({
   onSetAppearance,
   onChangeLanguage,
   onRemoveAccount,
+  onReauthAccount,
   onQuit,
 }: SettingsDialogProps) {
   const [tab, setTab] = useState<Tab>("general");
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [reauthId, setReauthId] = useState<number | null>(null);
+  const [reauthError, setReauthError] = useState<string | null>(null);
+  const [oauthConfig, setOauthConfig] = useState<OAuthConfig | null>(null);
+  const [oauthForm, setOauthForm] = useState<OAuthConfigInput>({
+    googleClientId: "",
+    googleClientSecret: "",
+    microsoftClientId: "",
+  });
+  const [oauthSaving, setOauthSaving] = useState(false);
+  const [oauthNotice, setOauthNotice] = useState(false);
+  const [oauthError, setOauthError] = useState<string | null>(null);
   const [rules, setRules] = useState<Rule[]>([]);
   const [blocklist, setBlocklist] = useState("");
   const [allowlist, setAllowlist] = useState("");
@@ -153,14 +169,60 @@ export function SettingsDialog({
   useEffect(() => {
     if (!open) {
       setConfirmingId(null);
+      setReauthId(null);
+      setReauthError(null);
       setAdding(false);
       setRuleError(null);
       setListening(null);
+      setOauthNotice(false);
+      setOauthError(null);
       return;
     }
     loadRules();
     void api.getComposeSettings().then(setComposeSettings).catch(() => undefined);
+    void api
+      .getOAuthConfig()
+      .then((config) => {
+        setOauthConfig(config);
+        setOauthForm({
+          googleClientId: config.googleClientId,
+          googleClientSecret: config.googleClientSecret,
+          microsoftClientId: config.microsoftClientId,
+        });
+      })
+      .catch(() => undefined);
   }, [open]);
+
+  const saveOAuth = async () => {
+    setOauthError(null);
+    setOauthSaving(true);
+    try {
+      const config = await api.setOAuthConfig({
+        googleClientId: oauthForm.googleClientId.trim(),
+        googleClientSecret: oauthForm.googleClientSecret.trim(),
+        microsoftClientId: oauthForm.microsoftClientId.trim(),
+      });
+      setOauthConfig(config);
+      setOauthNotice(true);
+      window.setTimeout(() => setOauthNotice(false), 2000);
+    } catch (err) {
+      setOauthError(String(err));
+    } finally {
+      setOauthSaving(false);
+    }
+  };
+
+  const reauthAccount = async (accountId: number) => {
+    setReauthError(null);
+    setReauthId(accountId);
+    try {
+      await onReauthAccount(accountId);
+    } catch (err) {
+      setReauthError(typeof err === "string" ? err : String(err));
+    } finally {
+      setReauthId(null);
+    }
+  };
 
   const splitPatterns = (raw: string) =>
     raw
@@ -266,6 +328,7 @@ export function SettingsDialog({
     { id: "features", label: t("settings.tabFeatures") },
     { id: "compose", label: t("settings.tabCompose") },
     { id: "rules", label: t("settings.tabRules") },
+    { id: "oauth", label: t("settings.tabOAuth") },
     { id: "shortcuts", label: t("settings.tabShortcuts") },
   ];
 
@@ -400,33 +463,58 @@ export function SettingsDialog({
                           </span>
                           <span className="block truncate text-[11.5px] text-ink-400">
                             {account.email}
+                            {account.authKind === "oauth2" && (
+                              <span className="ml-1.5 rounded-sm border border-line px-1 py-px text-[10px] text-brass-700">
+                                {t("settings.oauthBadge")}
+                              </span>
+                            )}
                           </span>
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (confirmingId === account.id) {
-                              setConfirmingId(null);
-                              onRemoveAccount(account.id);
-                            } else {
-                              setConfirmingId(account.id);
-                            }
-                          }}
-                          title={t("settings.removeHint")}
-                          className={[
-                            "shrink-0 rounded-sm border px-2 py-1 text-[11px] tracking-wide transition-colors",
-                            confirmingId === account.id
-                              ? "border-danger-600 bg-danger-600 text-paper-0"
-                              : "border-line-strong text-ink-600 hover:border-danger-600 hover:text-danger-600",
-                          ].join(" ")}
-                        >
-                          {confirmingId === account.id
-                            ? t("settings.removeConfirm")
-                            : t("settings.remove")}
-                        </button>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          {account.authKind === "oauth2" && (
+                            <button
+                              type="button"
+                              disabled={reauthId !== null}
+                              onClick={() => void reauthAccount(account.id)}
+                              title={t("settings.reauthHint")}
+                              className="shrink-0 rounded-sm border border-line-strong px-2 py-1 text-[11px] tracking-wide text-brass-700 transition-colors hover:border-brass-600 disabled:opacity-50"
+                            >
+                              {reauthId === account.id
+                                ? t("settings.reauthBusy")
+                                : t("settings.reauth")}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (confirmingId === account.id) {
+                                setConfirmingId(null);
+                                onRemoveAccount(account.id);
+                              } else {
+                                setConfirmingId(account.id);
+                              }
+                            }}
+                            title={t("settings.removeHint")}
+                            className={[
+                              "shrink-0 rounded-sm border px-2 py-1 text-[11px] tracking-wide transition-colors",
+                              confirmingId === account.id
+                                ? "border-danger-600 bg-danger-600 text-paper-0"
+                                : "border-line-strong text-ink-600 hover:border-danger-600 hover:text-danger-600",
+                            ].join(" ")}
+                          >
+                            {confirmingId === account.id
+                              ? t("settings.removeConfirm")
+                              : t("settings.remove")}
+                          </button>
+                        </span>
                       </li>
                     ))}
                   </ul>
+                )}
+                {reauthError && (
+                  <p role="alert" className="mt-2 text-[11.5px] text-danger-600">
+                    {reauthError}
+                  </p>
                 )}
               </div>
             </div>
@@ -868,6 +956,103 @@ export function SettingsDialog({
                   ))}
                 </ul>
               )}
+            </div>
+          )}
+
+          {tab === "oauth" && (
+            <div className="space-y-4 py-4">
+              <div>
+                <h3 className="text-[13px] text-ink-900">{t("settings.oauthTitle")}</h3>
+                <p className="mt-1 text-[11.5px] leading-relaxed text-ink-400">
+                  {t("settings.oauthHint")}
+                </p>
+              </div>
+              <label className="block">
+                <span className="mb-1 block text-[11px] tracking-wide text-ink-400">
+                  {t("settings.oauthGoogleId")}
+                </span>
+                <input
+                  value={oauthForm.googleClientId}
+                  onChange={(event) =>
+                    setOauthForm((form) => ({ ...form, googleClientId: event.target.value }))
+                  }
+                  placeholder={
+                    oauthConfig?.builtinGoogle
+                      ? t("settings.oauthBuiltinPlaceholder")
+                      : "xxxxx.apps.googleusercontent.com"
+                  }
+                  className={FIELD_CLASS}
+                  aria-label={t("settings.oauthGoogleId")}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[11px] tracking-wide text-ink-400">
+                  {t("settings.oauthGoogleSecret")}
+                </span>
+                <input
+                  type="password"
+                  value={oauthForm.googleClientSecret}
+                  onChange={(event) =>
+                    setOauthForm((form) => ({ ...form, googleClientSecret: event.target.value }))
+                  }
+                  placeholder={t("settings.oauthGoogleSecretPlaceholder")}
+                  className={FIELD_CLASS}
+                  aria-label={t("settings.oauthGoogleSecret")}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[11px] tracking-wide text-ink-400">
+                  {t("settings.oauthMicrosoftId")}
+                </span>
+                <input
+                  value={oauthForm.microsoftClientId}
+                  onChange={(event) =>
+                    setOauthForm((form) => ({ ...form, microsoftClientId: event.target.value }))
+                  }
+                  placeholder={
+                    oauthConfig?.builtinMicrosoft
+                      ? t("settings.oauthBuiltinPlaceholder")
+                      : "00000000-0000-0000-0000-000000000000"
+                  }
+                  className={FIELD_CLASS}
+                  aria-label={t("settings.oauthMicrosoftId")}
+                />
+              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[11px] leading-relaxed text-ink-400">
+                  {oauthConfig
+                    ? [
+                        oauthConfig.googleReady
+                          ? t("settings.oauthGoogleReady")
+                          : t("settings.oauthGoogleMissing"),
+                        oauthConfig.microsoftReady
+                          ? t("settings.oauthMicrosoftReady")
+                          : t("settings.oauthMicrosoftMissing"),
+                      ].join(" · ")
+                    : t("settings.oauthLoading")}
+                </p>
+                <button
+                  type="button"
+                  disabled={oauthSaving}
+                  onClick={() => void saveOAuth()}
+                  className="rounded-sm border border-brass-600 bg-brass-600 px-3 py-1.5 text-xs tracking-wide text-paper-0 transition-colors hover:bg-brass-700 disabled:opacity-60"
+                >
+                  {oauthSaving ? t("settings.oauthSaving") : t("settings.oauthSave")}
+                </button>
+              </div>
+              {oauthNotice && (
+                <p role="status" className="text-[11.5px] text-brass-700">
+                  {t("settings.oauthSaved")}
+                </p>
+              )}
+              {oauthError && (
+                <p role="alert" className="text-[11.5px] text-danger-600">
+                  {oauthError}
+                </p>
+              )}
+              <p className="rounded-sm bg-paper-1/70 px-3 py-2 text-[11px] leading-relaxed text-ink-500">
+                {t("settings.oauthFootnote")}
+              </p>
             </div>
           )}
         </div>

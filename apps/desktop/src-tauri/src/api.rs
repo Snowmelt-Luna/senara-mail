@@ -118,8 +118,12 @@ pub async fn add_account(app: AppHandle, input: AccountInput) -> Result<Account,
     let _ = conn.logout().await;
 
     credentials::save_password(&email, &input.password)?;
-
+    // Switching this mailbox to password auth supersedes any OAuth session.
+    let _ = credentials::delete_refresh_token(&email);
     let state = app.state::<AppState>();
+    if let Ok(mut tokens) = state.oauth_tokens.lock() {
+        tokens.remove(&email.to_ascii_lowercase());
+    }
     let account = {
         let store = state.store.lock().map_err(|_| lock_error())?;
         store
@@ -159,6 +163,10 @@ pub fn remove_account(
         return Err("账号不存在".to_string());
     };
     let _ = credentials::delete_password(&account.email);
+    let _ = credentials::delete_refresh_token(&account.email);
+    if let Ok(mut tokens) = state.oauth_tokens.lock() {
+        tokens.remove(&account.email.to_ascii_lowercase());
+    }
     {
         let store = state.store.lock().map_err(|_| lock_error())?;
         store
@@ -259,10 +267,9 @@ pub async fn get_message_body(
         }
     }
 
-    let password = credentials::load_password(&account.email)?
-        .ok_or_else(|| "缺少账号凭据，请重新保存账号".to_string())?;
+    let secret = crate::oauth_runtime::secret_for(&app, &account).await?;
 
-    let mut conn = ImapConnection::connect(&imap_config_for(&account, &password))
+    let mut conn = ImapConnection::connect(&imap_config_for(&account, &secret))
         .await
         .map_err(|err| format!("连接失败：{err}"))?;
     conn.select(&folder.name)
@@ -349,8 +356,8 @@ pub async fn set_message_flags(
     };
 
     if let (Some(message), Some(folder), Some(account)) = (message, folder, account)
-        && let Ok(Some(password)) = credentials::load_password(&account.email)
-        && let Ok(mut conn) = ImapConnection::connect(&imap_config_for(&account, &password)).await
+        && let Ok(secret) = crate::oauth_runtime::secret_for(&app, &account).await
+        && let Ok(mut conn) = ImapConnection::connect(&imap_config_for(&account, &secret)).await
         && conn.select(&folder.name).await.is_ok()
     {
         let mut add: Vec<&str> = Vec::new();
@@ -426,6 +433,21 @@ pub struct ProviderPresetDto {
     pub smtp_tls: String,
     pub auth_note_zh: String,
     pub auth_note_en: String,
+    /// Web page where the user creates an authorisation code / app password
+    /// (empty for custom IMAP).
+    pub auth_help_url: String,
+}
+
+/// Where to obtain an authorisation code / app password for a preset.
+fn auth_help_url(preset: ProviderPreset) -> &'static str {
+    match preset {
+        ProviderPreset::Qq => "https://help.mail.qq.com/detail/106/985",
+        ProviderPreset::Net163 => "https://mail.163.com/",
+        ProviderPreset::Net126 => "https://mail.126.com/",
+        ProviderPreset::Gmail => "https://myaccount.google.com/apppasswords",
+        ProviderPreset::Icloud => "https://account.apple.com/account/manage",
+        ProviderPreset::Generic => "",
+    }
 }
 
 fn preset_id(preset: ProviderPreset) -> &'static str {
@@ -468,6 +490,7 @@ fn preset_dto(preset: ProviderPreset) -> ProviderPresetDto {
         smtp_tls: endpoint_tls(smtp.tls).to_string(),
         auth_note_zh: auth_note_zh.to_string(),
         auth_note_en: auth_note_en.to_string(),
+        auth_help_url: auth_help_url(preset).to_string(),
     }
 }
 
@@ -759,13 +782,12 @@ pub async fn save_draft(app: AppHandle, input: OutgoingInput) -> Result<(), Stri
         .iter()
         .find(|folder| folder.role.as_deref() == Some("drafts"))
         .ok_or_else(|| "未找到草稿箱文件夹".to_string())?;
-    let password = credentials::load_password(&account.email)?
-        .ok_or_else(|| "缺少账号凭据，请重新保存账号".to_string())?;
+    let secret = crate::oauth_runtime::secret_for(&app, &account).await?;
     let message = build_outgoing(&account, &input)?;
     let raw_email = smtp::build_draft(&message).map_err(|err| format!("无法生成草稿：{err}"))?;
     let raw = raw_email.formatted();
 
-    let mut conn = ImapConnection::connect(&imap_config_for(&account, &password))
+    let mut conn = ImapConnection::connect(&imap_config_for(&account, &secret))
         .await
         .map_err(|err| format!("连接失败：{err}"))?;
     conn.append_message(&drafts.name, Some("(\\Draft \\Seen)"), None, &raw)

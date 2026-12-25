@@ -159,6 +159,15 @@ pub enum TlsMode {
 // Configuration
 // ---------------------------------------------------------------------------
 
+/// How the IMAP session authenticates with the configured secret.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImapAuthMode {
+    /// Classic `LOGIN` with a password / authorisation code / app password.
+    Password,
+    /// SASL `AUTHENTICATE XOAUTH2`; the secret is an OAuth 2.0 access token.
+    OAuth2,
+}
+
 /// Everything needed to open an IMAP session for one account.
 ///
 /// `Debug` is implemented manually so the password / authorisation code is
@@ -171,6 +180,8 @@ pub struct ImapConfig {
     password: String,
     /// Transport security mode (implicit TLS / STARTTLS / none).
     pub tls: TlsMode,
+    /// Authentication mechanism (`LOGIN` or `XOAUTH2`).
+    pub auth: ImapAuthMode,
     pub connect_timeout: Duration,
     pub command_timeout: Duration,
     /// Extra root certificates trusted in addition to the Mozilla store
@@ -192,10 +203,18 @@ impl ImapConfig {
             username: username.into(),
             password: password.into(),
             tls: TlsMode::Implicit,
+            auth: ImapAuthMode::Password,
             connect_timeout: Duration::from_secs(20),
             command_timeout: Duration::from_secs(30),
             extra_roots: Vec::new(),
         }
+    }
+
+    /// Authenticate with SASL `XOAUTH2` using the configured secret as an
+    /// OAuth 2.0 access token.
+    pub fn with_oauth2(mut self) -> Self {
+        self.auth = ImapAuthMode::OAuth2;
+        self
     }
 
     /// STARTTLS configuration (plaintext greeting, upgrade before `LOGIN`).
@@ -433,12 +452,41 @@ async fn dial(config: &ImapConfig) -> Result<Session<BoxedStream>, ImapError> {
         client = Client::new(upgraded);
     }
 
-    match tokio::time::timeout(
-        config.command_timeout,
-        client.login(&config.username, &config.password),
-    )
-    .await
-    {
+    let login = if config.auth == ImapAuthMode::OAuth2 {
+        // SASL XOAUTH2: the server may send one base64 challenge (error detail)
+        // on failure; our authenticator always answers with the bearer blob.
+        struct Xoauth2<'a> {
+            user: &'a str,
+            access_token: &'a str,
+        }
+        impl async_imap::Authenticator for Xoauth2<'_> {
+            type Response = String;
+            fn process(&mut self, _challenge: &[u8]) -> Self::Response {
+                format!(
+                    "user={}\x01auth=Bearer {}\x01\x01",
+                    self.user, self.access_token
+                )
+            }
+        }
+        tokio::time::timeout(
+            config.command_timeout,
+            client.authenticate(
+                "XOAUTH2",
+                Xoauth2 {
+                    user: &config.username,
+                    access_token: &config.password,
+                },
+            ),
+        )
+        .await
+    } else {
+        tokio::time::timeout(
+            config.command_timeout,
+            client.login(&config.username, &config.password),
+        )
+        .await
+    };
+    match login {
         Ok(Ok(session)) => Ok(session),
         Ok(Err((err, _client))) => Err(match connection_closed_reason(&err) {
             Some(reason) => ImapError::ConnectionClosed(reason),

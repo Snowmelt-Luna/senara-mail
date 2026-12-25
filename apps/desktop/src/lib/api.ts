@@ -29,6 +29,9 @@ import type {
   ProviderPreset,
   SyncStateEvent,
   UnreadSummary,
+  OAuthConfig,
+  OAuthConfigInput,
+  OAuthProviderInfo,
 } from "./types";
 
 export const isTauri =
@@ -137,6 +140,34 @@ export const api = {
     return isTauri
       ? invoke<ProviderPreset>("guess_provider", { email })
       : mock.guessProvider(email);
+  },
+
+  oauthProviders(): Promise<OAuthProviderInfo[]> {
+    return isTauri
+      ? invoke<OAuthProviderInfo[]>("oauth_providers")
+      : mock.oauthProviders();
+  },
+
+  startOAuthLogin(provider: string): Promise<Account> {
+    return isTauri
+      ? invoke<Account>("start_oauth_login", { provider })
+      : mock.startOAuthLogin(provider);
+  },
+
+  reauthOAuth(accountId: number): Promise<Account> {
+    return isTauri
+      ? invoke<Account>("reauth_oauth", { accountId })
+      : mock.reauthOAuth(accountId);
+  },
+
+  getOAuthConfig(): Promise<OAuthConfig> {
+    return isTauri ? invoke<OAuthConfig>("get_oauth_config") : mock.getOAuthConfig();
+  },
+
+  setOAuthConfig(input: OAuthConfigInput): Promise<OAuthConfig> {
+    return isTauri
+      ? invoke<OAuthConfig>("set_oauth_config", { input })
+      : mock.setOAuthConfig(input);
   },
 
   sendMessage(input: OutgoingInput, undoSeconds = 0): Promise<SendResult> {

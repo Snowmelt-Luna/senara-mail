@@ -1,11 +1,13 @@
 //! Shared application state and the lock-per-call `SyncSink` adapter.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
 use mail_core::sync::{SyncError, SyncSink, SyncedHeader};
 use mail_store::Store;
 
+use crate::oauth_runtime::CachedAccessToken;
 use crate::sync_runtime::SyncSupervisor;
 
 pub struct AppState {
@@ -17,6 +19,9 @@ pub struct AppState {
     /// Serialises on-demand IMAP body fetches so rapid message browsing does
     /// not open many concurrent connections and trip provider rate limits.
     pub body_fetch: tokio::sync::Mutex<()>,
+    /// In-memory OAuth access tokens keyed by lower-cased account e-mail.
+    /// Never persisted: long-lived refresh tokens live in the OS keyring.
+    pub oauth_tokens: Mutex<HashMap<String, CachedAccessToken>>,
 }
 
 /// User-facing error when the local store mutex is poisoned.

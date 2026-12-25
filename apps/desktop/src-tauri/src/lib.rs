@@ -2,6 +2,7 @@ mod api;
 mod badge;
 mod credentials;
 mod notifications;
+mod oauth_runtime;
 mod paths;
 mod send_queue;
 mod state;
@@ -177,6 +178,7 @@ pub fn run() {
                 blob_dir,
                 supervisor: SyncSupervisor::default(),
                 body_fetch: tokio::sync::Mutex::new(()),
+                oauth_tokens: Mutex::new(std::collections::HashMap::new()),
             });
 
             // Resume syncing every stored account (tasks without a stored
@@ -280,6 +282,11 @@ pub fn run() {
             api::sync_account,
             api::provider_presets,
             api::guess_provider,
+            oauth_runtime::get_oauth_config,
+            oauth_runtime::set_oauth_config,
+            oauth_runtime::oauth_providers,
+            oauth_runtime::start_oauth_login,
+            oauth_runtime::reauth_oauth,
             api::list_attachments,
             api::get_attachment_data,
             api::send_message,

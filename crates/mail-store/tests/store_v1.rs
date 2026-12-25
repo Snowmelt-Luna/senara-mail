@@ -841,3 +841,43 @@ fn pending_send_failures_record_attempts_and_reschedule() {
     assert_eq!(retried[0].attempts, 1);
     assert_eq!(retried[0].last_error.as_deref(), Some("SMTP timeout"));
 }
+
+#[test]
+fn schema_v6_records_oauth_accounts_and_migrates_idempotently() {
+    let store = Store::open_in_memory().unwrap();
+    // Password accounts keep the default auth kind.
+    let legacy = store.upsert_account(&account()).unwrap();
+    assert_eq!(legacy.auth_kind, "password");
+    assert_eq!(legacy.oauth_provider, None);
+
+    let mut oauth = account();
+    oauth.email = "carol@gmail.com".into();
+    oauth.provider = "gmail".into();
+    let saved = store
+        .upsert_account_with_auth(&oauth, "oauth2", Some("google"))
+        .unwrap();
+    assert_eq!(saved.auth_kind, "oauth2");
+    assert_eq!(saved.oauth_provider.as_deref(), Some("google"));
+    assert_eq!(
+        store.list_accounts().unwrap()[1].oauth_provider.as_deref(),
+        Some("google")
+    );
+
+    // Re-saving the same account through the password path resets auth kind.
+    let reverted = store.upsert_account(&oauth).unwrap();
+    assert_eq!(reverted.auth_kind, "password");
+    assert_eq!(reverted.oauth_provider, None);
+
+    // Unknown kinds fall back to `password`.
+    let coerced = store
+        .upsert_account_with_auth(&oauth, "weird", None)
+        .unwrap();
+    assert_eq!(coerced.auth_kind, "password");
+
+    // Idempotent re-entry of the v6 migration must not fail on duplicate ALTERs.
+    store
+        .conn()
+        .execute_batch("PRAGMA user_version = 5;")
+        .unwrap();
+    drop(store);
+}

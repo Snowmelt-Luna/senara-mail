@@ -13,7 +13,7 @@
 | 内容 | 存放位置 | 是否会离开本机 |
 |---|---|---|
 | 邮件正文、附件、索引 | 本机 SQLite 数据库与附件目录；Windows 默认在 `%APPDATA%\com.senaramail.app`，便携模式在 `--data-dir` 指定的目录 | 不会 |
-| 邮箱密码 / 授权码 | 操作系统自带的钥匙串（Windows Credential Manager / macOS Keychain / Linux Secret Service） | 不会；不写进数据库，也不写进日志 |
+| 邮箱密码 / 授权码 / OAuth 刷新令牌 | 操作系统自带的钥匙串（Windows Credential Manager / macOS Keychain / Linux Secret Service） | 不会；不写进数据库，也不写进日志。OAuth 访问令牌只存在内存中 |
 | 账号地址、服务器设置、界面偏好 | 本机配置文件与数据库 | 不会 |
 | 联系人自动补全 | 从本机收发记录中提取，只存本机 | 不会 |
 
@@ -23,7 +23,10 @@ Senara Mail 没有账号体系，不需要注册，也不要求你登录任何�
 
 ## 网络连接
 
-应用**唯一会连接的外部服务器，是你自己添加的邮箱服务器**（IMAP 收信、SMTP 发信），并尽可能使用 TLS 加密（993 / 465 隐式 TLS，或 587 STARTTLS）。
+应用连接的服务器只有两类：
+
+- **你自己添加的邮箱服务器**（IMAP 收信、SMTP 发信），并尽可能使用 TLS 加密（993 / 465 隐式 TLS，或 587 STARTTLS）。
+- **使用「快速登录」时的服务商官方 OAuth 接口**：在系统浏览器中打开 Google（`accounts.google.com`）或 Microsoft（`login.microsoftonline.com`）的授权页，并由本机向对应令牌接口换取访问令牌。登录时输入的账号密码只填在服务商页面里，Senara Mail 不接触；本机只接收访问令牌与刷新令牌（刷新令牌存系统钥匙串）。
 
 此外没有任何后台数据上报、遥测、广告请求或统计接口。自动更新器也**没有**——新版本需要你自己去 GitHub Releases 下载。
 
@@ -49,7 +52,7 @@ Senara Mail 没有账号体系，不需要注册，也不要求你登录任何�
 - 无行为遥测、无崩溃上报、无数据变卖
 - 无 AI 功能（一个入口都不留）
 - 无自有云端中转服务器
-- 不内置任何 OAuth client id，不引导你向第三方应用授权
+- 不收集你的邮箱密码：OAuth 快速登录的账号密码只在 Google / Microsoft 官方页面输入
 
 ---
 

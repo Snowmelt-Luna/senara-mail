@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use lettre::address::Envelope;
 use lettre::message::{Attachment, Mailbox, MultiPart, SinglePart};
-use lettre::transport::smtp::authentication::Credentials;
+use lettre::transport::smtp::authentication::{Credentials, Mechanism};
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 
 use crate::imap::TlsMode;
@@ -36,6 +36,9 @@ pub struct SmtpConfig {
     pub tls: TlsMode,
     pub username: String,
     password: String,
+    /// When true the secret is an OAuth 2.0 access token and `AUTH XOAUTH2`
+    /// is used instead of PLAIN / LOGIN.
+    pub oauth: bool,
     pub timeout: Duration,
 }
 
@@ -53,8 +56,16 @@ impl SmtpConfig {
             tls: TlsMode::Implicit,
             username: username.into(),
             password: password.into(),
+            oauth: false,
             timeout: Duration::from_secs(30),
         }
+    }
+
+    /// Authenticate with `AUTH XOAUTH2`; the configured secret is read as an
+    /// OAuth 2.0 access token (see [`crate::oauth`]).
+    pub fn with_oauth(mut self) -> Self {
+        self.oauth = true;
+        self
     }
 
     /// STARTTLS configuration (normally port 587).
@@ -89,6 +100,7 @@ impl fmt::Debug for SmtpConfig {
             .field("port", &self.port)
             .field("tls", &self.tls)
             .field("username", &self.username)
+            .field("oauth", &self.oauth)
             .field("password", &"<redacted>")
             .finish()
     }
@@ -270,10 +282,15 @@ pub async fn send(config: &SmtpConfig, message: &OutgoingMessage) -> Result<(), 
     let builder = if config.username.trim().is_empty() {
         builder
     } else {
-        builder.credentials(Credentials::new(
+        let builder = builder.credentials(Credentials::new(
             config.username.clone(),
             config.password.clone(),
-        ))
+        ));
+        if config.oauth {
+            builder.authentication(vec![Mechanism::Xoauth2])
+        } else {
+            builder
+        }
     };
     let transport = builder.build();
     transport

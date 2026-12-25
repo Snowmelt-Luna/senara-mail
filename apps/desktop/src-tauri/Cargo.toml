@@ -1,6 +1,6 @@
 [package]
 name = "senara-mail"
-version = "1.0.1"
+version = "1.1.0"
 description = "Senara Mail — a refined, privacy-first desktop mail client"
 authors = ["Senara contributors"]
 edition = "2024"

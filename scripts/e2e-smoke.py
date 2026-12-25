@@ -76,8 +76,24 @@ def main() -> int:
         settings = page.locator('[role="dialog"][aria-modal="true"]')
         settings.wait_for(state="visible", timeout=5000)
         assert settings.locator('[role="switch"]').count() >= 1, "settings switch missing aria semantics"
+        settings.get_by_role("tab", name="OAuth 应用").click()
+        assert settings.locator('input[aria-label="Google Client ID"]').count() == 1
+        assert settings.locator('input[aria-label="Microsoft Client ID（应用程序 ID）"]').count() == 1
         page.keyboard.press("Escape")
-        print("✓ settings dialog exposes switch semantics")
+        settings.wait_for(state="hidden", timeout=5000)
+        print("✓ settings dialog exposes switch semantics and OAuth application fields")
+
+        # Browser OAuth quick sign-in (mock backend creates a demo Gmail account).
+        page.get_by_role("button", name="添加账号").first.click()
+        wizard = page.get_by_role("dialog", name="添加邮箱账号")
+        wizard.wait_for(state="visible", timeout=5000)
+        assert wizard.get_by_role("tab", name="快速登录").get_attribute("aria-selected") == "true"
+        assert wizard.get_by_role("tab", name="授权码 / 应用密码").count() == 1
+        wizard.get_by_role("button", name="浏览器登录 Google · Gmail").click()
+        wizard.wait_for(state="hidden", timeout=8000)
+        page.wait_for_timeout(500)
+        assert page.get_by_text("lin.chen@gmail.com").count() >= 1, "OAuth account missing after quick sign-in"
+        print("✓ browser OAuth quick sign-in flow works")
 
         browser.close()
 

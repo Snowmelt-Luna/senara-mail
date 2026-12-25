@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-25
+
+登录体验版本：新增浏览器 OAuth 快速登录，同时保留授权码 / 应用专用密码 / 普通密码等多种登录方式。
+
+### Added
+- 浏览器 OAuth 2.0 快速登录（Gmail / Google Workspace、Outlook.com / Microsoft 365）：PKCE S256 + 本机回环回调 + 系统浏览器授权，无需手动生成授权码；授权完成后自动验证 IMAP 并开始同步
+- 账号向导改为双模式：「快速登录」（Google / Microsoft 卡片）与「授权码 / 应用密码」（QQ / 163 / 126 / iCloud / 企业邮箱，可一键打开服务商设置页获取授权码）
+- IMAP / SMTP 支持 SASL XOAUTH2；OAuth 访问令牌仅驻留内存并自动刷新，刷新令牌存入系统钥匙串（`oauth:<邮箱>` 命名空间，与密码条目隔离）
+- 设置新增「OAuth 应用」页：可填入自己的 Google（Client ID + Client Secret）/ Microsoft（Client ID）桌面应用，留空回退内置默认应用（由编译期常量提供，可在构建前配置）
+- 设置「已登录账号」对 OAuth 账号显示徽标与「重新授权」按钮；刷新令牌失效时提示重新授权
+- schema v6：`accounts.auth_kind`（`password` / `oauth2`）与 `accounts.oauth_provider`，旧库自动迁移，现有账号继续按密码方式登录
+
+### Changed
+- `mail-core` 新增 `oauth` 模块（PKCE、授权 URL、回环监听、令牌交换与刷新、id_token 身份解析，内置极简 HTTPS 客户端，无新增重型依赖）
+- 账号添加 / 移除时同步清理 OAuth 刷新令牌与内存缓存；改用密码登录时自动收回旧 OAuth 会话
+- README、使用指南与隐私说明更新多登录方式说明；四处版本统一 `1.1.0`
+
+### Security
+- 回调强制校验一次性 `state`（恒定时间比较），等待超时 5 分钟后自动关闭监听；PKCE 防止授权码被截获；令牌与凭据不入日志、不写入 SQLite
+
 ## [1.0.1] - 2026-12-25
 
 打磨版：可靠性、性能、无障碍与跨文件夹会话完善。
@@ -78,6 +98,7 @@ Senara Mail 第一个正式版本：一个安静、本地优先、完全免费�
 - `mail-store` 初始模块：WAL 打开与 FTS5 可用性校验
 
 [1.0.0]: https://github.com/Snowmelt-Luna/senara-mail/releases/tag/v1.0.0
-[Unreleased]: https://github.com/Snowmelt-Luna/senara-mail/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/Snowmelt-Luna/senara-mail/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Snowmelt-Luna/senara-mail/releases/tag/v1.1.0
 [0.1.0]: https://github.com/Snowmelt-Luna/senara-mail/releases/tag/v0.1.0
 [1.0.1]: https://github.com/Snowmelt-Luna/senara-mail/releases/tag/v1.0.1

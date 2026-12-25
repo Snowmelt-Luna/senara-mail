@@ -9,7 +9,7 @@ use rusqlite::Connection;
 use crate::StoreError;
 
 /// Latest schema version this build knows how to create / migrate to.
-pub const SCHEMA_VERSION: i32 = 5;
+pub const SCHEMA_VERSION: i32 = 6;
 
 /// All connection-level pragmas. `WAL` is requested for every connection (an
 /// in-memory database simply stays in `memory` journal mode).
@@ -76,6 +76,23 @@ pub(crate) fn migrate(conn: &Connection) -> Result<(), StoreError> {
         let tx = conn.unchecked_transaction()?;
         tx.execute_batch(SCHEMA_V5)?;
         tx.pragma_update(None, "user_version", 5)?;
+        tx.commit()?;
+    }
+    if current < 6 {
+        let tx = conn.unchecked_transaction()?;
+        // Guard against a partially migrated database (column present but
+        // user_version not bumped).
+        let mut info = tx.prepare("PRAGMA table_info(accounts)")?;
+        let rows = info.query_map([], |row| row.get::<_, String>(1))?;
+        let has_auth_kind = rows
+            .collect::<Result<Vec<_>, _>>()?
+            .iter()
+            .any(|name| name == "auth_kind");
+        drop(info);
+        if !has_auth_kind {
+            tx.execute_batch(SCHEMA_V6)?;
+        }
+        tx.pragma_update(None, "user_version", 6)?;
         tx.commit()?;
     }
     Ok(())
@@ -262,4 +279,13 @@ CREATE INDEX IF NOT EXISTS idx_threads_subject
     ON threads(account_id, subject_norm, last_message_at DESC);
 CREATE INDEX IF NOT EXISTS idx_messages_account_message_id
     ON messages(account_id, message_id);
+"#;
+
+/// Schema v6: how an account authenticates — `password` (password /
+/// authorisation code / app password, the default for existing rows) or
+/// `oauth2` with the provider identifier (`google`, `microsoft`). OAuth
+/// refresh tokens live in the OS keyring, never in SQLite.
+pub(crate) const SCHEMA_V6: &str = r#"
+ALTER TABLE accounts ADD COLUMN auth_kind TEXT NOT NULL DEFAULT 'password';
+ALTER TABLE accounts ADD COLUMN oauth_provider TEXT;
 "#;

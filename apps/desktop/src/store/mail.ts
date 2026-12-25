@@ -50,6 +50,10 @@ export interface MailState {
   toggleStar: (message: Message) => Promise<void>;
   setRead: (message: Message, read: boolean) => Promise<void>;
   addAccount: (input: AccountInput) => Promise<Account>;
+  /** Browser OAuth sign-in (Gmail / Outlook); creates or refreshes the account. */
+  addOAuthAccount: (provider: string) => Promise<Account>;
+  /** Re-run the browser OAuth flow for an existing `oauth2` account. */
+  reauthOAuth: (accountId: number) => Promise<Account>;
   removeAccount: (accountId: number) => Promise<void>;
   syncAccount: (accountId: number) => Promise<void>;
   setSyncState: (event: SyncStateEvent) => void;
@@ -339,6 +343,25 @@ export const useMail = create<MailState>((set, get) => ({
         : [...state.accounts, account],
     }));
     await get().selectAccount(account.id);
+    return account;
+  },
+
+  addOAuthAccount: async (provider) => {
+    const account = await api.startOAuthLogin(provider);
+    set((state) => ({
+      accounts: state.accounts.some((item) => item.id === account.id)
+        ? state.accounts.map((item) => (item.id === account.id ? account : item))
+        : [...state.accounts, account],
+    }));
+    await get().selectAccount(account.id);
+    return account;
+  },
+
+  reauthOAuth: async (accountId) => {
+    const account = await api.reauthOAuth(accountId);
+    set((state) => ({
+      accounts: state.accounts.map((item) => (item.id === account.id ? account : item)),
+    }));
     return account;
   },
 

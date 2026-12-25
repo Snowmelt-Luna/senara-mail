@@ -18,6 +18,9 @@ import type {
   Message,
   MessageBody,
   NewRule,
+  OAuthConfig,
+  OAuthConfigInput,
+  OAuthProviderInfo,
   OutgoingInput,
   ProviderPreset,
   Rule,
@@ -40,6 +43,7 @@ const PRESETS: ProviderPreset[] = [
     smtpTls: "implicit",
     authNoteZh: "QQ 邮箱需在网页版设置中开启 IMAP 并生成授权码，密码处填写授权码。",
     authNoteEn: "Enable IMAP in QQ Mail settings and use an authorisation code as the password.",
+    authHelpUrl: "https://help.mail.qq.com/detail/106/985",
   },
   {
     id: "net163",
@@ -53,6 +57,7 @@ const PRESETS: ProviderPreset[] = [
     smtpTls: "implicit",
     authNoteZh: "163 邮箱需开启 IMAP 并使用客户端授权码登录。",
     authNoteEn: "Enable IMAP for 163 Mail and log in with a client authorisation code.",
+    authHelpUrl: "https://mail.163.com/",
   },
   {
     id: "net126",
@@ -66,6 +71,7 @@ const PRESETS: ProviderPreset[] = [
     smtpTls: "implicit",
     authNoteZh: "126 邮箱需开启 IMAP 并使用客户端授权码登录。",
     authNoteEn: "Enable IMAP for 126 Mail and log in with a client authorisation code.",
+    authHelpUrl: "https://mail.126.com/",
   },
   {
     id: "gmail",
@@ -79,6 +85,7 @@ const PRESETS: ProviderPreset[] = [
     smtpTls: "implicit",
     authNoteZh: "密码栏请填 16 位应用专用密码：先在 Google 账号「安全性」开启两步验证，再进入「应用专用密码」生成；不要填写 Google 登录密码。",
     authNoteEn: "Use a 16-character app password, not your Google password: enable 2-Step Verification in your Google Account, then create one under App passwords.",
+    authHelpUrl: "https://myaccount.google.com/apppasswords",
   },
   {
     id: "icloud",
@@ -92,6 +99,7 @@ const PRESETS: ProviderPreset[] = [
     smtpTls: "starttls",
     authNoteZh: "密码栏请填 App 专用密码：在 Apple 账户「登录与安全 → App 专用密码」生成；需先开启双重认证。",
     authNoteEn: "Use an app-specific password from your Apple Account (Sign-In and Security → App-Specific Passwords); two-factor authentication is required.",
+    authHelpUrl: "https://account.apple.com/account/manage",
   },
   {
     id: "generic",
@@ -105,6 +113,7 @@ const PRESETS: ProviderPreset[] = [
     smtpTls: "implicit",
     authNoteZh: "自定义 IMAP：请在高级设置里填写服务器地址与端口。",
     authNoteEn: "Custom IMAP: fill in the servers and ports under Advanced.",
+    authHelpUrl: "",
   },
 ];
 
@@ -131,6 +140,7 @@ interface MockDb {
   savedSearches: SavedSearch[];
   nextSavedSearchId: number;
   shortcuts: Partial<ShortcutMap>;
+  oauthConfig: OAuthConfigInput;
 }
 
 const BASE_TS = 1798070400; // 2026-12-24 00:00 UTC
@@ -233,6 +243,8 @@ function createDb(): MockDb {
     smtpPort: 465,
     smtpTls: "implicit",
     username: "lin.chen@senara.example",
+    authKind: "password",
+    oauthProvider: null,
     createdAt: BASE_TS - 86400 * 30,
     updatedAt: BASE_TS - 86400 * 30,
   };
@@ -269,6 +281,7 @@ function createDb(): MockDb {
     savedSearches: [],
     nextSavedSearchId: 1,
     shortcuts: {},
+    oauthConfig: { googleClientId: "", googleClientSecret: "", microsoftClientId: "" },
   };
 
   const inboxTotal = 40;
@@ -529,6 +542,8 @@ export async function addAccount(input: AccountInput): Promise<Account> {
     smtpPort: input.smtpPort,
     smtpTls: input.smtpTls,
     username: input.username || input.email,
+    authKind: "password",
+    oauthProvider: null,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };
@@ -935,4 +950,129 @@ export async function exportMessage(
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return { filename: `${stem}.${ext}`, mime, dataBase64: btoa(binary) };
+}
+
+// ---------------------------------------------------------------------------
+// OAuth sign-in (demo backend: browser preview cannot open the system browser,
+// so a demo Gmail / Outlook account is created immediately)
+// ---------------------------------------------------------------------------
+
+export async function oauthProviders(): Promise<OAuthProviderInfo[]> {
+  return [
+    {
+      id: "google",
+      label: "Google · Gmail",
+      descriptionZh: "使用系统浏览器登录 Google 账号并授权 Gmail 收发信，无需应用专用密码。",
+      descriptionEn: "Sign in with Google in your system browser — no app password needed.",
+      configured: true,
+    },
+    {
+      id: "microsoft",
+      label: "Microsoft · Outlook / 365",
+      descriptionZh: "使用系统浏览器登录 Microsoft 账号（Outlook.com / Microsoft 365），无需密码。",
+      descriptionEn: "Sign in with Microsoft in your system browser (Outlook.com / Microsoft 365) — no password needed.",
+      configured: true,
+    },
+  ];
+}
+
+const OAUTH_DEMO: Record<
+  string,
+  {
+    email: string;
+    displayName: string;
+    provider: string;
+    imapHost: string;
+    imapPort: number;
+    imapTls: "implicit" | "starttls";
+    smtpHost: string;
+    smtpPort: number;
+    smtpTls: "implicit" | "starttls";
+  }
+> = {
+  google: {
+    email: "lin.chen@gmail.com",
+    displayName: "陈琳（Gmail）",
+    provider: "gmail",
+    imapHost: "imap.gmail.com",
+    imapPort: 993,
+    imapTls: "implicit",
+    smtpHost: "smtp.gmail.com",
+    smtpPort: 465,
+    smtpTls: "implicit",
+  },
+  microsoft: {
+    email: "lin.chen@outlook.com",
+    displayName: "陈琳（Outlook）",
+    provider: "outlook",
+    imapHost: "outlook.office365.com",
+    imapPort: 993,
+    imapTls: "implicit",
+    smtpHost: "smtp.office365.com",
+    smtpPort: 587,
+    smtpTls: "starttls",
+  },
+};
+
+export async function startOAuthLogin(provider: string): Promise<Account> {
+  const demo = OAUTH_DEMO[provider];
+  if (!demo) throw new Error("不支持的登录服务商");
+  const account = await addAccount({
+    email: demo.email,
+    displayName: demo.displayName,
+    provider: demo.provider,
+    imapHost: demo.imapHost,
+    imapPort: demo.imapPort,
+    imapTls: demo.imapTls,
+    smtpHost: demo.smtpHost,
+    smtpPort: demo.smtpPort,
+    smtpTls: demo.smtpTls,
+    username: demo.email,
+    password: "oauth",
+  });
+  const updated: Account = {
+    ...account,
+    authKind: "oauth2",
+    oauthProvider: provider,
+    updatedAt: Math.floor(Date.now() / 1000),
+  };
+  db.accounts = db.accounts.map((item) => (item.id === account.id ? updated : item));
+  return clone(updated);
+}
+
+export async function reauthOAuth(accountId: number): Promise<Account> {
+  const account = db.accounts.find((item) => item.id === accountId);
+  if (!account) throw new Error("账号不存在");
+  if (account.authKind !== "oauth2") {
+    throw new Error("该账号使用密码 / 授权码登录，无需 OAuth 重新授权");
+  }
+  const updated: Account = { ...account, updatedAt: Math.floor(Date.now() / 1000) };
+  db.accounts = db.accounts.map((item) => (item.id === accountId ? updated : item));
+  return clone(updated);
+}
+
+function oauthConfigView(): OAuthConfig {
+  const config = db.oauthConfig;
+  return {
+    googleClientId: config.googleClientId,
+    googleClientSecret: config.googleClientSecret,
+    microsoftClientId: config.microsoftClientId,
+    builtinGoogle: false,
+    builtinMicrosoft: false,
+    googleReady: config.googleClientId.trim().length > 0,
+    microsoftReady: config.microsoftClientId.trim().length > 0,
+  };
+}
+
+export async function getOAuthConfig(): Promise<OAuthConfig> {
+  return oauthConfigView();
+}
+
+export async function setOAuthConfig(input: OAuthConfigInput): Promise<OAuthConfig> {
+  db.oauthConfig = {
+    googleClientId: input.googleClientId.trim(),
+    googleClientSecret: input.googleClientSecret.trim(),
+    microsoftClientId: input.microsoftClientId.trim(),
+  };
+  return oauthConfigView();
 }

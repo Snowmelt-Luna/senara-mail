@@ -9,7 +9,6 @@
 use tauri::{AppHandle, Manager};
 
 use crate::api::{OutgoingInput, build_outgoing};
-use crate::credentials;
 use crate::state::{AppState, lock_error};
 use crate::sync_runtime::{imap_config_for, tls_mode};
 use mail_core::imap::ImapConnection;
@@ -68,8 +67,7 @@ pub async fn deliver_message(app: &AppHandle, input: &OutgoingInput) -> Result<(
     if account.smtp_host.trim().is_empty() {
         return Err("该账号尚未配置 SMTP 服务器".to_string());
     }
-    let password = credentials::load_password(&account.email)?
-        .ok_or_else(|| "缺少账号凭据，请重新保存账号".to_string())?;
+    let secret = crate::oauth_runtime::secret_for(app, &account).await?;
     let message = build_outgoing(&account, input)?;
 
     let smtp_user = if account.username.trim().is_empty() {
@@ -81,9 +79,12 @@ pub async fn deliver_message(app: &AppHandle, input: &OutgoingInput) -> Result<(
         account.smtp_host.clone(),
         account.smtp_port,
         smtp_user,
-        password.clone(),
+        secret.clone(),
     );
     config.tls = tls_mode(account.smtp_tls);
+    if account.auth_kind == "oauth2" {
+        config = config.with_oauth();
+    }
     smtp::send(&config, &message)
         .await
         .map_err(|err| format!("发送失败：{err}"))?;
@@ -96,7 +97,7 @@ pub async fn deliver_message(app: &AppHandle, input: &OutgoingInput) -> Result<(
         && let Ok(raw_email) = smtp::build_message(&message)
     {
         let raw = raw_email.formatted();
-        if let Ok(mut conn) = ImapConnection::connect(&imap_config_for(&account, &password)).await {
+        if let Ok(mut conn) = ImapConnection::connect(&imap_config_for(&account, &secret)).await {
             let _ = conn
                 .append_message(&sent.name, Some("(\\Seen)"), None, &raw)
                 .await;

@@ -28,6 +28,8 @@ const account: Account = {
   smtpPort: 465,
   smtpTls: "implicit",
   username: "lin.chen@senara.example",
+  authKind: "password",
+  oauthProvider: null,
   createdAt: 1,
   updatedAt: 1,
 };

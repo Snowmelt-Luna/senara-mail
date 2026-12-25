@@ -54,6 +54,10 @@ pub struct Account {
     pub smtp_port: u16,
     pub smtp_tls: TlsSetting,
     pub username: String,
+    /// `password` (password / authorisation code / app password) or `oauth2`.
+    pub auth_kind: String,
+    /// OAuth provider id (`google` / `microsoft`) when `auth_kind = oauth2`.
+    pub oauth_provider: Option<String>,
     pub created_at: i64,
     pub updated_at: i64,
 }

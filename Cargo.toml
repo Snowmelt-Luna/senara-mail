@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/mail-core", "crates/mail-store", "apps/desktop/src-tauri"]
 
 [workspace.package]
-version = "1.0.1"
+version = "1.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 authors = ["Senara contributors"]

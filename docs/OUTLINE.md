@@ -459,3 +459,8 @@ senara-mail/                      # 仓库（crates 不带 senara- 前缀）
 - **跨文件夹持久会话**（schema v5 索引）：`insert_messages` 按 RFC 5322 引用链与主题归一化（30 天窗口）分配持久 `thread_id` 并维护 `threads` 表；新增 `list_thread_messages` 命令，阅读窗会话切换条可跨收件箱 / 已发送展示同一会话；新增 3 项后端 + 1 项前端回归测试，10,000 封首同步 5.14 s 仍在基线内。
 - **E2E 与版本**：`scripts/e2e-smoke.py` Playwright 冒烟与键盘可达性全绿；四处版本统一 `1.0.1`，打 `v1.0.1` tag 发布。
 
+### v1.1.0 登录体验（2026-12-25）
+- **浏览器 OAuth 快速登录**：`mail-core::oauth`（PKCE S256、授权 URL、单次回环回调、令牌交换/刷新、id_token 身份解析、内置极简 HTTPS 客户端）；IMAP `AUTHENTICATE XOAUTH2`（`ImapAuthMode`）、SMTP `AUTH XOAUTH2`（`SmtpConfig.oauth`）；支持 Gmail / Google Workspace 与 Outlook.com / Microsoft 365。
+- **多种登录方式并存**：账号向导双模式「快速登录 / 授权码·应用密码」；QQ / 163 / 126 / iCloud / 企业邮箱保留授权码或应用专用密码并可一键打开服务商设置页；账号向导原有密码流程不变。
+- **凭据与设置**：schema v6（`accounts.auth_kind` / `oauth_provider`）；刷新令牌存钥匙串 `oauth:<邮箱>`，访问令牌仅在内存缓存并提前 60s 自动刷新；设置「OAuth 应用」页可覆盖 Google（Client ID + Secret）与 Microsoft（Client ID）client；账号列表对 OAuth 账号提供「重新授权」；`start_oauth_login` / `reauth_oauth` / `oauth_providers` / `get_oauth_config` / `set_oauth_config` 命令。
+- **测试与验证**：mail-core oauth 单测 + 本地 HTTP 令牌交换、回环回调（成功 / state 不符 / 取消 / 超时）；mail-store schema v6 回归；桌面端 OAuth 配置优先级、错误映射、IMAP 配置（XOAUTH2）单测；前端 mock OAuth 流程、向导/设置 SSR 测试；E2E 新增 OAuth 快速登录与 OAuth 设置页冒烟。

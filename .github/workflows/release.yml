@@ -74,7 +74,7 @@ jobs:
             ### 5 分钟上手
 
             1. 下载并安装；首次打开若提示「未知发布者」，属于未购买付费代码签名证书的正常现象，点「更多信息 → 仍要运行」（macOS 在「系统设置 → 隐私与安全性」放行）即可。
-            2. 添加账号，输入邮箱地址会自动识别服务商；**密码栏请填授权码 / 应用专用密码，不是邮箱登录密码**。
+            2. 添加账号：Gmail 与 Outlook / Microsoft 365 用「快速登录」在系统浏览器授权即可；QQ / 163 / 126 / iCloud 等用「授权码 / 应用密码」，**填授权码或应用专用密码，不是邮箱登录密码**。
             3. 开始收信——全部邮件保存在本机，断网也能读、能搜。
 
             详细步骤见 [使用指南](https://github.com/Snowmelt-Luna/senara-mail/blob/main/docs/USER_GUIDE.md)，隐私说明见 [隐私与数据](https://github.com/Snowmelt-Luna/senara-mail/blob/main/docs/PRIVACY.md)，完整功能与更新记录见 [README](https://github.com/Snowmelt-Luna/senara-mail#readme) 与 [CHANGELOG](https://github.com/Snowmelt-Luna/senara-mail/blob/main/CHANGELOG.md)。

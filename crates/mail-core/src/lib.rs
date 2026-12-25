@@ -7,12 +7,14 @@
 //! - [`mime`] : RFC 5322 / RFC 2047 header parsing for synced messages (M1 · B3)
 //! - [`sync`] : folder synchronisation over an IMAP session (M1 · B3)
 //! - [`smtp`] : outgoing mail via lettre (M1 · B5)
+//! - [`oauth`] : OAuth 2.0 PKCE + loopback sign-in for Gmail / Microsoft (M1 · v1.1)
 //! - `html`   : sanitization (in-tree below)
 //!
 //! Planned (later M1 slices): `smtp`, `thread`, body extraction.
 
 pub mod imap;
 pub mod mime;
+pub mod oauth;
 pub mod smtp;
 pub mod sync;
 

@@ -86,6 +86,8 @@ export default function App() {
   const toggleStar = useMail((state) => state.toggleStar);
   const setRead = useMail((state) => state.setRead);
   const addAccount = useMail((state) => state.addAccount);
+  const addOAuthAccount = useMail((state) => state.addOAuthAccount);
+  const reauthOAuth = useMail((state) => state.reauthOAuth);
   const removeAccount = useMail((state) => state.removeAccount);
   const syncAccount = useMail((state) => state.syncAccount);
   const setSyncState = useMail((state) => state.setSyncState);
@@ -434,6 +436,7 @@ export default function App() {
         onSetAppearance={(density, width) => void setAppearance(density, width)}
         onChangeLanguage={setLanguage}
         onRemoveAccount={(id) => void removeAccount(id)}
+        onReauthAccount={reauthOAuth}
         onQuit={() => void quit()}
       />
       <AccountWizard
@@ -442,6 +445,7 @@ export default function App() {
         locale={locale}
         onClose={() => setWizardOpen(false)}
         onSubmit={addAccount}
+        onOAuthLogin={addOAuthAccount}
       />
       {composeDraft && (
         <Suspense fallback={null}>

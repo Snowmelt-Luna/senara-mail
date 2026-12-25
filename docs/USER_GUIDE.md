@@ -26,12 +26,12 @@
 
 | 系统 | 文件 | 说明 |
 |---|---|---|
-| Windows | `Senara.Mail_1.0.1_x64-setup.exe` | 安装版，推荐 |
-| Windows | `SenaraMail_v1.0.1_windows-x64_portable.zip` | 免安装便携版，解压后运行 `senara-mail.exe` |
-| macOS（Apple 芯片 M1/M2/M3/M4） | `Senara.Mail_1.0.1_aarch64.dmg` | 拖进「应用程序」 |
-| macOS（Intel 芯片） | `Senara.Mail_1.0.1_x64.dmg` | 拖进「应用程序」 |
-| Linux（x64） | `Senara.Mail_1.0.1_amd64.AppImage` 或 `.deb` | AppImage 可直接运行 |
-| Linux（ARM64） | `Senara.Mail_1.0.1_aarch64.AppImage` 或 `.deb` | — |
+| Windows | `Senara.Mail_1.1.0_x64-setup.exe` | 安装版，推荐 |
+| Windows | `SenaraMail_v1.1.0_windows-x64_portable.zip` | 免安装便携版，解压后运行 `senara-mail.exe` |
+| macOS（Apple 芯片 M1/M2/M3/M4） | `Senara.Mail_1.1.0_aarch64.dmg` | 拖进「应用程序」 |
+| macOS（Intel 芯片） | `Senara.Mail_1.1.0_x64.dmg` | 拖进「应用程序」 |
+| Linux（x64） | `Senara.Mail_1.1.0_amd64.AppImage` 或 `.deb` | AppImage 可直接运行 |
+| Linux（ARM64） | `Senara.Mail_1.1.0_aarch64.AppImage` 或 `.deb` | — |
 
 不确定 macOS 芯片类型？点左上角  →「关于本机」，看到「Apple M…」选 aarch64，看到「Intel」选 x64。
 
@@ -41,7 +41,7 @@
 
 - **Windows**：SmartScreen 提示「Windows 已保护你的电脑」→ 点 **更多信息** → **仍要运行**。
 - **macOS**：提示「无法打开，因为来自身份不明的开发者」→ 打开「系统设置 → 隐私与安全性」，在「安全性」处点 **仍要打开**；或在终端执行 `xattr -dr com.apple.quarantine /Applications/Senara\ Mail.app` 后重新打开。
-- **Linux**：AppImage 若无法双击运行，先 `chmod +x Senara.Mail_1.0.1_amd64.AppImage`。
+- **Linux**：AppImage 若无法双击运行，先 `chmod +x Senara.Mail_1.1.0_amd64.AppImage`。
 
 首次打开会看到「添加账号」引导页，填完第一个账号即可开始收信。
 
@@ -49,7 +49,10 @@
 
 ## 添加账号
 
-点左下角「添加账号」，输入邮箱地址后会自动识别服务商并填好服务器地址。**密码栏请填「授权码 / 应用专用密码」，不是邮箱登录密码**——这是最常遇到的一步。
+点左下角「添加账号」，有两种登录方式：
+
+- **快速登录（Gmail / Outlook，推荐）**：选 Google · Gmail 或 Microsoft · Outlook / 365，点「浏览器登录」。系统浏览器会打开服务商官方授权页，登录并同意授权后自动返回 Senara Mail 开始收信，全程不需要生成授权码。之后凭据自动续期，登录长期有效。
+- **授权码 / 应用密码（QQ / 163 / 126 / iCloud / 企业邮箱）**：输入邮箱地址后会自动识别服务商并填好服务器地址。**密码栏请填「授权码 / 应用专用密码」，不是邮箱登录密码**——这是最常遇到的一步。向导里还有「打开服务商设置页获取授权码」按钮，可直达设置页。
 
 ### QQ 邮箱 / Foxmail
 
@@ -68,10 +71,14 @@
 
 ### Gmail
 
+**首选：快速登录。** 在「添加账号」的「快速登录」页点「Google · Gmail」→「浏览器登录」，在系统浏览器里选 Google 账号并同意授权即可。
+
+**备选：应用专用密码**（无法使用浏览器登录时）：
+
 1. 打开 [Google 账号 → 安全性](https://myaccount.google.com/security)。
 2. 开启 **两步验证**（未开启则无法生成应用专用密码）。
 3. 在同一页面进入 **应用专用密码**（App passwords），为「邮件」或「其他（自定义名称）」生成一组 16 位密码。
-4. 在 Senara Mail 密码栏粘贴应用专用密码，**不要填 Google 登录密码**。
+4. 切到「授权码 / 应用密码」页，服务商选 Gmail，在密码栏粘贴应用专用密码，**不要填 Google 登录密码**。
 
 > Gmail 的 IMAP 自 2025 年 1 月起默认开启；若仍无法连接，可在 Gmail 网页版「设置 → 查看所有设置 → 转发和 POP/IMAP」确认 IMAP 已启用。
 
@@ -85,9 +92,22 @@
 
 选择「其他 / 企业邮箱（IMAP）」，输入邮箱地址后填写服务商提供的 IMAP / SMTP 服务器地址与端口（常见 IMAP 993、SMTP 465 或 587），并在「高级设置」中选择加密方式（隐式 TLS / STARTTLS）。如公司使用自签证书，可配置私有 CA 根证书。密码按公司要求填登录密码或应用专用密码。
 
-### 关于 Outlook.com / Hotmail 个人账号
+### Outlook.com / Hotmail / Microsoft 365
 
-微软自 2024 年 9 月起对个人账号停用了 IMAP/SMTP 基本身份验证，且不提供应用专用密码，必须走 OAuth。Senara Mail V1 不内置 OAuth 应用凭据，因此**暂不支持 Outlook.com / Hotmail / Live 个人账号**；添加时向导会直接提示，不会让你反复试错。企业 Microsoft 365 账号若已开启 IMAP 且允许基本认证，可按「企业邮箱」尝试，具体取决于公司策略。
+微软已停用个人账号的 IMAP/SMTP 密码与授权码登录，请使用「快速登录」页的 **Microsoft · Outlook / 365**，在系统浏览器里登录 Microsoft 账号并同意授权即可。
+
+- Microsoft 365 企业账号若管理员限制了第三方应用或 IMAP，可能需要管理员同意或在 Exchange 后台开启 IMAP。
+- 如果在「授权码 / 应用密码」里填写 outlook.com 地址，向导会提示改用「快速登录」，不会让你反复试错。
+
+### 如果「快速登录」提示未配置 OAuth 应用
+
+快速登录使用 OAuth 2.0（PKCE + 系统浏览器 + 本机回环回调）。OAuth Client ID 的来源有两层：
+
+1. **内置默认应用**：如果当前版本已内置开发者注册的 Google / Microsoft 桌面应用，点击即可直接登录，无需配置。
+2. **你自己的应用（高级）**：打开「设置 → OAuth 应用」，填入你自己的凭据，留空则使用内置默认；保存后回到「添加账号 → 快速登录」重试。
+   - **Google**：在 Google Cloud Console 启用 Gmail API，创建「桌面应用」类型的 OAuth 客户端，复制 Client ID 与 Client Secret（需要两者）。
+   - **Microsoft**：在 Microsoft Entra 管理中心「应用注册」新建应用，支持「任何组织目录中的帐户和个人 Microsoft 帐户」，平台选「移动和桌面应用程序」，重定向 URI 填 `http://localhost`，允许公共客户端流，API 权限添加 `IMAP.AccessAsUser.All` 与 `SMTP.Send`；只需要 Client ID，不需要密钥。
+3. 暂时不想配置也可以直接使用「授权码 / 应用密码」方式登录（Gmail 可用应用专用密码）。
 
 ---
 
@@ -193,17 +213,20 @@ Windows 便携版可以把数据留在随目录走的文件夹里：
 senara-mail.exe --data-dir .\data
 ```
 
-也支持 `--data-dir=.\data` 写法。这样邮件库与附件都在 `data/` 下，拷到 U 盘或另一台电脑即可继续使用（账号密码保存在系统钥匙串，换电脑后需重新添加账号并输入授权码）。
+也支持 `--data-dir=.\data` 写法。这样邮件库与附件都在 `data/` 下，拷到 U 盘或另一台电脑即可继续使用（密码、授权码与 OAuth 刷新令牌都保存在系统钥匙串，换电脑后需重新登录一次）。
 
 ---
 
 ## 常见问题
 
 **Q：填了邮箱密码却提示登录失败？**
-QQ / 163 / 126 / Gmail / iCloud 都需要授权码或应用专用密码，不是登录密码。请回到[添加账号](#添加账号)按步骤生成。
+Gmail 与 Outlook 请直接用「快速登录」在浏览器里授权；QQ / 163 / 126 / iCloud 需要授权码或应用专用密码，不是登录密码。请回到[添加账号](#添加账号)按步骤操作。
 
-**Q：为什么 Outlook.com / Hotmail 个人邮箱加不上？**
-微软已停用 IMAP/SMTP 基本身份验证且不提供应用专用密码，V1 不内置 OAuth，因此不支持。详见[关于 Outlook.com](#关于-outlookcom--hotmail-个人账号)。
+**Q：为什么 Outlook.com / Hotmail 还是加不上？**
+请使用「快速登录」里的 Microsoft · Outlook / 365；若提示未配置 OAuth 应用，请到「设置 → OAuth 应用」填入 Client ID。微软已停用密码与授权码登录，详见 [Outlook.com / Hotmail / Microsoft 365](#outlookcom--hotmail--microsoft-365)。
+
+**Q：快速登录时浏览器没有反应，或提示等待超时？**
+确认系统默认浏览器能正常打开；授权完成后浏览器标签页会显示「登录成功」，可直接关闭并回到 Senara Mail。若中途取消了授权，重新点一次「浏览器登录」即可。
 
 **Q：收不到新邮件？**
 1. 看侧栏底部同步状态是否有红色错误提示；

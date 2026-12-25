@@ -12,8 +12,39 @@ export interface Account {
   smtpPort: number;
   smtpTls: TlsSetting;
   username: string;
+  /** `password` (password / authorisation code / app password) or `oauth2`. */
+  authKind: "password" | "oauth2";
+  /** OAuth provider id (`google` / `microsoft`) for `oauth2` accounts. */
+  oauthProvider: string | null;
   createdAt: number;
   updatedAt: number;
+}
+
+/** A sign-in provider offered by the browser OAuth flow. */
+export interface OAuthProviderInfo {
+  id: string;
+  label: string;
+  descriptionZh: string;
+  descriptionEn: string;
+  /** Whether a built-in or user-supplied client id is available. */
+  configured: boolean;
+}
+
+/** OAuth application credentials (settings → OAuth applications). */
+export interface OAuthConfig {
+  googleClientId: string;
+  googleClientSecret: string;
+  microsoftClientId: string;
+  builtinGoogle: boolean;
+  builtinMicrosoft: boolean;
+  googleReady: boolean;
+  microsoftReady: boolean;
+}
+
+export interface OAuthConfigInput {
+  googleClientId: string;
+  googleClientSecret: string;
+  microsoftClientId: string;
 }
 
 export interface Folder {
@@ -138,6 +169,8 @@ export interface ProviderPreset {
   smtpTls: TlsSetting;
   authNoteZh: string;
   authNoteEn: string;
+  /** Web page where the user generates an authorisation code / app password. */
+  authHelpUrl: string;
 }
 
 export interface FlagPatch {

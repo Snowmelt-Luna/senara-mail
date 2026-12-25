@@ -17,7 +17,6 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 use tokio::sync::watch;
 
-use crate::credentials;
 use crate::state::{AppState, SharedSink};
 
 /// Emitted whenever the sync state of an account changes.
@@ -189,12 +188,12 @@ async fn run_session(
             .map_err(|err| SessionError::Fatal(format!("无法读取账号：{err}")))?
             .ok_or_else(|| SessionError::Fatal("账号不存在".to_string()))?
     };
-    let password = credentials::load_password(&account.email)
-        .map_err(SessionError::Fatal)?
-        .ok_or_else(|| SessionError::Fatal("缺少账号凭据，请重新保存账号".to_string()))?;
+    let secret = crate::oauth_runtime::secret_for(app, &account)
+        .await
+        .map_err(SessionError::Fatal)?;
 
     emit_state(app, account_id, "connecting", None, None);
-    let mut conn = ImapConnection::connect(&imap_config_for(&account, &password)).await?;
+    let mut conn = ImapConnection::connect(&imap_config_for(&account, &secret)).await?;
 
     let mut first_pass = true;
     loop {
@@ -377,15 +376,20 @@ pub fn tls_mode(setting: TlsSetting) -> TlsMode {
     }
 }
 
-/// Build the IMAP connection config for an account.
-pub fn imap_config_for(account: &Account, password: &str) -> ImapConfig {
+/// Build the IMAP connection config for an account. `secret` is the password
+/// / authorisation code, or the OAuth access token for `oauth2` accounts
+/// (selected via `AUTHENTICATE XOAUTH2`).
+pub fn imap_config_for(account: &Account, secret: &str) -> ImapConfig {
     let mut config = ImapConfig::new(
         account.imap_host.clone(),
         account.imap_port,
         account.username.clone(),
-        password,
+        secret,
     );
     config.tls = tls_mode(account.imap_tls);
+    if account.auth_kind == "oauth2" {
+        config = config.with_oauth2();
+    }
     config
 }
 
@@ -486,13 +490,21 @@ mod tests {
             smtp_port: 465,
             smtp_tls: TlsSetting::Implicit,
             username: "alice@example.com".into(),
+            auth_kind: "password".into(),
+            oauth_provider: None,
             created_at: 0,
             updated_at: 0,
         };
         let config = imap_config_for(&account, "secret");
         assert_eq!(config.tls, TlsMode::StartTls);
+        assert_eq!(config.auth, mail_core::imap::ImapAuthMode::Password);
         assert_eq!(config.port, 143);
         assert!(!format!("{config:?}").contains("secret"));
+
+        account.auth_kind = "oauth2".into();
+        account.oauth_provider = Some("google".into());
+        let config = imap_config_for(&account, "access-token");
+        assert_eq!(config.auth, mail_core::imap::ImapAuthMode::OAuth2);
 
         account.imap_tls = TlsSetting::Implicit;
         assert_eq!(imap_config_for(&account, "secret").tls, TlsMode::Implicit);

@@ -55,7 +55,7 @@ const FOLDER_COLUMNS: &str =
     "id, account_id, name, raw_name, delimiter, role, selectable, uid_validity, last_synced_uid";
 
 const ACCOUNT_COLUMNS: &str = "id, email, display_name, provider, imap_host, imap_port, imap_tls, \
-smtp_host, smtp_port, smtp_tls, username, created_at, updated_at";
+smtp_host, smtp_port, smtp_tls, username, created_at, updated_at, auth_kind, oauth_provider";
 
 fn now_unix() -> i64 {
     SystemTime::now()
@@ -81,6 +81,8 @@ fn map_account(row: &Row<'_>) -> rusqlite::Result<Account> {
         username: row.get(10)?,
         created_at: row.get(11)?,
         updated_at: row.get(12)?,
+        auth_kind: row.get(13)?,
+        oauth_provider: row.get(14)?,
     })
 }
 
@@ -306,17 +308,35 @@ impl Store {
 
     /// Insert a new account or update the existing one with the same `email`.
     pub fn upsert_account(&self, account: &NewAccount) -> Result<Account, StoreError> {
+        self.upsert_account_with_auth(account, "password", None)
+    }
+
+    /// Insert or update an account, recording how it authenticates:
+    /// `auth_kind` is `password` or `oauth2`, `oauth_provider` is the OAuth
+    /// provider id (`google` / `microsoft`) for `oauth2` accounts.
+    pub fn upsert_account_with_auth(
+        &self,
+        account: &NewAccount,
+        auth_kind: &str,
+        oauth_provider: Option<&str>,
+    ) -> Result<Account, StoreError> {
         let now = now_unix();
+        let auth_kind = if auth_kind == "oauth2" {
+            "oauth2"
+        } else {
+            "password"
+        };
         let id: i64 = self.conn.query_row(
             "INSERT INTO accounts (email, display_name, provider, imap_host, imap_port, imap_tls, \
-             smtp_host, smtp_port, smtp_tls, username, created_at, updated_at) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11) \
+             smtp_host, smtp_port, smtp_tls, username, created_at, updated_at, auth_kind, oauth_provider) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11, ?12, ?13) \
              ON CONFLICT(email) DO UPDATE SET \
                display_name = excluded.display_name, provider = excluded.provider, \
                imap_host = excluded.imap_host, imap_port = excluded.imap_port, \
                imap_tls = excluded.imap_tls, smtp_host = excluded.smtp_host, \
                smtp_port = excluded.smtp_port, smtp_tls = excluded.smtp_tls, \
-               username = excluded.username, updated_at = excluded.updated_at \
+               username = excluded.username, updated_at = excluded.updated_at, \
+               auth_kind = excluded.auth_kind, oauth_provider = excluded.oauth_provider \
              RETURNING id",
             params![
                 account.email,
@@ -330,6 +350,8 @@ impl Store {
                 account.smtp_tls.as_str(),
                 account.username,
                 now,
+                auth_kind,
+                oauth_provider,
             ],
             |row| row.get(0),
         )?;

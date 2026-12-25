@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/badges.svg" alt="v1.0.1 · Windows macOS Linux · GPLv3 开源 · 零广告零遥测零 AI" />
+  <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/badges.svg" alt="v1.1.0 · Windows macOS Linux · GPLv3 开源 · 零广告零遥测零 AI" />
 </p>
 
 <h3 align="center">一封邮件，本该是一张安静的信纸</h3>
@@ -19,7 +19,7 @@
 
 | | | |
 | :---: | :---: | :---: |
-| <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/envelope.svg" width="24" alt="" /> **实时收信，离线可读**<br />IMAP IDLE 实时同步，断网照样翻旧信、搜全文 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/shield.svg" width="24" alt="" /> **数据只在你本机**<br />邮件存本地，密码进系统钥匙串，直连邮箱服务器 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/bell-off.svg" width="24" alt="" /> **安静不打扰**<br />零广告、零会员、零遥测、零 AI，通知合并不刷屏 |
+| <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/envelope.svg" width="24" alt="" /> **一键登录，离线可读**<br />Gmail / Outlook 浏览器授权登录，IMAP IDLE 实时同步，断网照样翻旧信、搜全文 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/shield.svg" width="24" alt="" /> **数据只在你本机**<br />邮件存本地，密码进系统钥匙串，直连邮箱服务器 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/bell-off.svg" width="24" alt="" /> **安静不打扰**<br />零广告、零会员、零遥测、零 AI，通知合并不刷屏 |
 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/feather.svg" width="24" alt="" /> **写信有分寸**<br />富文本与 Markdown 快捷输入、签名模板、定时发送、发送后撤回 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/search.svg" width="24" alt="" /> **找信快**<br />中文全文搜索 + `from:` / `has:附件` 等语法，会话聚合不刷屏 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/clock.svg" width="24" alt="" /> **效率可开关**<br />11 项增强各自独立开关，关掉不留残影 |
 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/folder.svg" width="24" alt="" /> **整理自如**<br />收件规则、黑白名单、智能文件夹、导出与打印 / PDF | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/portable.svg" width="24" alt="" /> **随你而行**<br />Windows 便携版 `--data-dir`，邮件库与附件跟着目录走 | <img src="https://cdn.jsdelivr.net/gh/Snowmelt-Luna/senara-mail@main/assets/icons/keyboard.svg" width="24" alt="" /> **顺手快捷**<br />`Ctrl+K` 指令中心、可自定义单键快捷键、中英双语 |
 
@@ -61,17 +61,17 @@
 
    | 系统 | 推荐文件 |
    |---|---|
-   | Windows | `Senara.Mail_1.0.1_x64-setup.exe`（安装版），或 `SenaraMail_v1.0.1_windows-x64_portable.zip`（免安装便携版，解压即用） |
-   | macOS（Apple 芯片） | `Senara.Mail_1.0.1_aarch64.dmg` |
-   | macOS（Intel 芯片） | `Senara.Mail_1.0.1_x64.dmg` |
-   | Linux（x64） | `Senara.Mail_1.0.1_amd64.AppImage` 或 `Senara.Mail_1.0.1_amd64.deb` |
-   | Linux（ARM64） | `Senara.Mail_1.0.1_aarch64.AppImage` 或 `Senara.Mail_1.0.1_arm64.deb` |
+   | Windows | `Senara.Mail_1.1.0_x64-setup.exe`（安装版），或 `SenaraMail_v1.1.0_windows-x64_portable.zip`（免安装便携版，解压即用） |
+   | macOS（Apple 芯片） | `Senara.Mail_1.1.0_aarch64.dmg` |
+   | macOS（Intel 芯片） | `Senara.Mail_1.1.0_x64.dmg` |
+   | Linux（x64） | `Senara.Mail_1.1.0_amd64.AppImage` 或 `Senara.Mail_1.1.0_amd64.deb` |
+   | Linux（ARM64） | `Senara.Mail_1.1.0_aarch64.AppImage` 或 `Senara.Mail_1.1.0_arm64.deb` |
 
 2. **首次运行**：安装包暂未购买付费代码签名证书，系统可能提示「未知发布者」，这是正常现象，放行方式见 [常见问题](docs/USER_GUIDE.md#常见问题)。
-3. **添加账号**：点「添加账号」，输入邮箱地址会自动识别服务商；**密码栏请填授权码 / 应用专用密码，不是邮箱登录密码**。各邮箱怎么拿授权码，见 [账号配置一步步来](docs/USER_GUIDE.md#添加账号)。
+3. **添加账号**：点「添加账号」→「快速登录」，选 Google · Gmail 或 Microsoft · Outlook / 365，在系统浏览器完成授权即可，无需授权码；QQ / 163 / 126 / iCloud 等请切到「授权码 / 应用密码」，填授权码或应用专用密码（**不是登录密码**）。详细步骤见 [账号配置一步步来](docs/USER_GUIDE.md#添加账号)。
 4. **开始使用**：邮件会自动同步到本地，之后断网也能读、能搜。
 
-> 不会用？从 [完整使用指南](docs/USER_GUIDE.md) 开始，里面有授权码获取步骤、搜索示例和快捷键速查表。
+> 不会用？从 [完整使用指南](docs/USER_GUIDE.md) 开始，里面有快速登录与授权码获取步骤、搜索示例和快捷键速查表。
 
 ---
 
@@ -81,12 +81,12 @@
 |---|---|---|
 | QQ 邮箱 / Foxmail | 16 位授权码 | 网页版「设置 → 账号 → POP3/IMAP/SMTP」开启 IMAP 并生成 |
 | 网易 163 / 126 | 授权码 | 网页版「设置 → POP3/SMTP/IMAP」开启 IMAP 并生成 |
-| Gmail | 16 位应用专用密码 | 需先开启两步验证，再在 Google 账号「安全性 → 应用专用密码」生成 |
+| Gmail | 浏览器快速登录（推荐），或 16 位应用专用密码 | 快速登录走 OAuth 2.0，在系统浏览器授权；也可开启两步验证后在 Google 账号生成应用专用密码 |
+| Outlook.com / Hotmail / Microsoft 365 | 浏览器快速登录 | 微软已停用密码登录；OAuth 2.0 授权后自动同步与发信 |
 | iCloud 邮箱 | App 专用密码 | 需先开启双重认证，在 Apple 账户「登录与安全」生成 |
 | 企业 / 自建邮箱 | 账号密码或应用专用密码 | 填服务商提供的 IMAP / SMTP 地址与端口；自定义服务器支持隐式 TLS、STARTTLS 与私有 CA |
-| Outlook.com / Hotmail 个人账号 | 暂不支持 | 微软已停用 IMAP/SMTP 基本身份验证且无应用专用密码；添加时向导会明确提示，不会让你反复试错 |
 
-Senara Mail 不内置任何 OAuth client id，也不要求你在第三方页面授权给不明应用；V1 走经典 IMAP/SMTP 授权码路线。
+Gmail 与 Outlook / Microsoft 365 的「快速登录」采用 OAuth 2.0（PKCE + 系统浏览器 + 本机回环回调），不接触邮箱密码，刷新令牌存系统钥匙串并自动续期。OAuth Client ID 可在「设置 → OAuth 应用」填入你自己的 Google / Microsoft 应用；未填写时使用内置默认应用（若当前构建已配置）。QQ / 163 / 126 / iCloud 继续走授权码 / 应用专用密码路线。
 
 ---
 
@@ -106,14 +106,14 @@ Senara Mail 不内置任何 OAuth client id，也不要求你在第三方页面�
 - 用户行为遥测与数据变卖
 - AI 功能（一个入口都不留）
 - 自有云端中转服务器（直连你添加的邮箱服务器，数据只在本机）
-- 内置 OAuth client id：不注册、不内置任何 OAuth 应用凭据
+- 借登录之名收集邮箱密码：浏览器 OAuth 授权由服务商页面直接完成，Senara 不接触密码
 
 ---
 
 ## 常见问题速览
 
-- **为什么填登录密码连不上？** QQ / 163 / 126 / Gmail / iCloud 都需要授权码或应用专用密码，详见 [账号配置](docs/USER_GUIDE.md#添加账号)。
-- **Outlook.com / Hotmail 个人邮箱为什么不支持？** 微软已停用基本身份验证且无应用专用密码，V1 不内置 OAuth，见 [使用指南](docs/USER_GUIDE.md#常见问题)。
+- **为什么填登录密码连不上？** Gmail / Outlook 请用「快速登录」；QQ / 163 / 126 / iCloud 需要授权码或应用专用密码，不是登录密码，详见 [账号配置](docs/USER_GUIDE.md#添加账号)。
+- **Outlook.com / Hotmail 怎么登录？** 用「快速登录」里的 Microsoft · Outlook / 365 在系统浏览器授权即可；微软已停用密码与授权码登录，见 [使用指南](docs/USER_GUIDE.md#添加账号)。
 - **为什么第一次打开系统提示「未知发布者」？** 安装包未购买付费代码签名证书，放行方法见 [使用指南](docs/USER_GUIDE.md#常见问题)。
 - **怎么更新到新版本？** 不设后台自动更新器，新版本在 [GitHub Releases](https://github.com/Snowmelt-Luna/senara-mail/releases) 手动下载安装即可，本地邮件库不受影响。
 
@@ -157,7 +157,7 @@ cd ../.. && cargo test --workspace
 推送版本 tag 即触发 GitHub Actions 三端矩阵构建并创建 Release，无需配置任何密钥或 Secrets：
 
 ```bash
-git tag v1.0.1 && git push origin v1.0.1
+git tag v1.1.0 && git push origin v1.1.0
 ```
 
 ### 许可与立场
